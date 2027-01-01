@@ -202,7 +202,7 @@ async function refreshAdmin(){
  const {data:{user:current},error:authError}=await sb.auth.getUser();if(authError)throw authError;user=current;
  if(!isLiveTvAdmin()){$('adminArea').classList.add('hidden');$('membershipCard').classList.remove('hidden');say('adminStatus','Admin permission is missing from this session. Sign out and sign in again.');return;}
  $('membershipCard').classList.add('hidden');$('adminArea').classList.remove('hidden');say('adminStatus','Refreshing Admin dashboard…');
- const jobs=[['Members',loadMembers],['Payment history',loadAdminPaymentHistory],['Finance',loadAdminFinance],['Chat filter',loadBlockedTerms],['Plans',loadAdminPlans],['Discount coupons',loadDiscountCoupons],['Announcements',loadAdminAnnouncements],['Pending payments',loadPendingPayments]];
+ const jobs=[['Members',loadMembers],['Username change requests',loadUsernameChangeRequests],['Payment history',loadAdminPaymentHistory],['Finance',loadAdminFinance],['Chat filter',loadBlockedTerms],['Plans',loadAdminPlans],['Discount coupons',loadDiscountCoupons],['Announcements',loadAdminAnnouncements],['Pending payments',loadPendingPayments]];
  const results=await Promise.allSettled(jobs.map(([,fn])=>fn()));
  const failed=results.map((result,index)=>result.status==='rejected'?jobs[index][0]+': '+(result.reason?.message||result.reason):null).filter(Boolean);
  say('adminStatus',failed.length?'Dashboard loaded with errors — '+failed.join(' | '):'Admin dashboard refreshed successfully.');
