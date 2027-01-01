@@ -28,9 +28,41 @@ function remainingDays(until){const end=until?new Date(until).getTime():NaN;retu
 async function loadUsernameChangeRequests(){
  const box=$('usernameChangeRequests');if(!box)return;box.replaceChildren();
  const {data,error}=await sb.rpc('admin_list_username_change_requests');
- if(error){box.textContent=error.message;return;}
- const rows=data||[];if(!rows.length){box.textContent='No username change requests.';return;}
- rows.forEach(r=>{const row=document.createElement('div');row.className='plan admin-plan-row';const label=document.createElement('span');label.textContent=r.current_username+' → '+r.requested_username+' · BDT '+r.amount_bdt+' · '+String(r.payment_method).toUpperCase()+' · Sender: '+r.sender_number+' · Transaction: '+r.transaction_id+' · '+r.status;row.append(label);if(r.status==='pending'){for(const [decision,title] of [[true,'Approve'],[false,'Reject']]){const b=document.createElement('button');b.className='account-action'+(decision?' primary':' danger-action');b.textContent=title;b.onclick=async()=>{b.disabled=true;try{const {error:e}=await sb.rpc('review_username_change_request',{p_request_id:r.id,p_approve:decision});if(e)throw e;say('adminStatus',decision?'Username changed to '+r.requested_username+'.':'Username request rejected.');await Promise.all([loadUsernameChangeRequests(),loadMembers()]);}catch(e){say('adminStatus','Username review failed: '+e.message);b.disabled=false;}};row.append(b);}}box.append(row);});
+ if(error){box.textContent='Could not load username change requests: '+error.message;throw error;}
+ const rows=data||[];
+ if(!rows.length){box.textContent='No username change requests.';return;}
+ const ids=[...new Set(rows.map(r=>r.user_id).filter(Boolean))];
+ const {data:members,error:memberError}=ids.length?await sb.from('profiles').select('id,username,phone_e164').in('id',ids):{data:[],error:null};
+ if(memberError)throw memberError;
+ const memberMap=new Map((members||[]).map(m=>[m.id,m]));
+ for(const r of rows){
+  const member=memberMap.get(r.user_id);
+  const row=document.createElement('div');row.className='plan admin-plan-row';
+  const label=document.createElement('div');label.className='admin-member-info';
+  const submitted=r.created_at?new Date(r.created_at).toLocaleString():'—';
+  const reviewed=r.reviewed_at?new Date(r.reviewed_at).toLocaleString():'—';
+  const details=[
+   'Member: '+(member?.username||r.current_username||r.user_id),
+   'Username: '+r.current_username+' → '+r.requested_username,
+   'Amount: BDT '+Number(r.amount_bdt||500).toLocaleString('en-BD'),
+   'Method: '+String(r.payment_method||'').toUpperCase(),
+   'Sender: '+(r.sender_number||'Not provided'),
+   'Crypto sender: '+(r.crypto_sender_account||'N/A'),
+   'Transaction ID: '+(r.transaction_id||'—'),
+   'Submitted: '+submitted,
+   'Status: '+String(r.status||'unknown').toUpperCase()
+  ];
+  if(r.status!=='pending')details.push('Reviewed: '+reviewed);
+  label.textContent=details.join(' · ');row.append(label);
+  if(r.status==='pending'){
+   const approve=document.createElement('button');approve.type='button';approve.className='account-action primary';approve.textContent='Approve';
+   approve.onclick=guardAdminAction('Approve username change',async()=>{if(!confirm('Confirm that you verified the BDT 500 payment and want to change '+r.current_username+' to '+r.requested_username+'?'))return;approve.disabled=true;try{const {error:e}=await sb.rpc('review_username_change_request',{p_request_id:r.id,p_approve:true});if(e)throw e;say('adminStatus','Username changed to '+r.requested_username+'.');await refreshAdmin();}catch(e){say('adminStatus','Approve username change failed: '+e.message);approve.disabled=false;}});
+   const reject=document.createElement('button');reject.type='button';reject.className='account-action danger-action';reject.textContent='Reject';
+   reject.onclick=guardAdminAction('Reject username change',async()=>{if(!confirm('Reject the BDT 500 username change request from '+r.current_username+'?'))return;reject.disabled=true;try{const {error:e}=await sb.rpc('review_username_change_request',{p_request_id:r.id,p_approve:false});if(e)throw e;say('adminStatus','Username change request rejected.');await refreshAdmin();}catch(e){say('adminStatus','Reject username change failed: '+e.message);reject.disabled=false;}});
+   row.append(approve,reject);
+  }
+  box.append(row);
+ }
 }
 async function previewVipPrice(){
  const months=Number(document.querySelector('input[name="vipMonths"]:checked')?.value||1),code=$('vipCoupon').value.trim();
