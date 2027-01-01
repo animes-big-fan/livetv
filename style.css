@@ -168,3 +168,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 .admin-plan-form .admin-field .account-input{width:100%}
 .admin-plan-form .admin-field:last-child{align-self:stretch;justify-content:center}
 .admin-plan-form .admin-field:last-child button{width:100%;margin-bottom:4px}
+
+.admin-member-search{max-width:560px;margin:8px 0 2px}.admin-member-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin-member-info{flex:1;min-width:220px;overflow-wrap:anywhere}
