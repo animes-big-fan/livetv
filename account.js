@@ -71,7 +71,7 @@ function downloadInvoice(p,member){
   const accessMs=accessEnd?new Date(accessEnd).getTime()-Date.now():NaN;
   const accessLabel=Number.isFinite(accessMs)&&accessMs>0?formatRemainingTime(accessMs)+' remaining':'No active access';
   const safeDate=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('en-GB');};
-  const money=v=>'৳'+Number(v||0).toLocaleString('en-BD',{maximumFractionDigits:2});
+  const money=v=>'BDT '+Number(v||0).toLocaleString('en-US',{maximumFractionDigits:2});
   let y=0;
   // Branded header
   doc.setFillColor(17,24,39);doc.rect(0,0,W,48,'F');
