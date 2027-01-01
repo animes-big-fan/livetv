@@ -124,3 +124,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 .revenue-stat{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
 @media(max-width:760px){.admin-finance{grid-template-columns:1fr}.admin-finance h3{grid-column:auto}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-head{align-items:flex-start}.admin-head>div{min-width:0}.watch-layout,.account-area{min-width:0}}
 @media(prefers-reduced-motion:reduce){.card,.account-card,.admin-stat,.browse-menu{animation:none!important}}
+
+.payment-methods{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0 14px}
+.payment-method{display:flex;align-items:center;gap:9px;min-width:132px;padding:10px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);cursor:pointer}
+.payment-method img{width:54px;height:30px;object-fit:contain}
+.payment-method span{font-size:13px;font-weight:700}
+.payment-method:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 18%,transparent)}
+.payment-method input{accent-color:var(--accent)}
+.admin-plan-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center}
+.admin-plan-form .account-input{margin:0}
+.admin-plan-form button{min-height:40px}
+@media(max-width:520px){.admin-plan-form{grid-template-columns:1fr}.payment-method{flex:1}}
