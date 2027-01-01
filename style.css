@@ -135,3 +135,23 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 .admin-plan-form .account-input{margin:0}
 .admin-plan-form button{min-height:40px}
 @media(max-width:520px){.admin-plan-form{grid-template-columns:1fr}.payment-method{flex:1}}
+
+/* Membership and payments refresh */
+.membership-card{padding:22px}.membership-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.membership-heading h2{font-size:21px;margin:3px 0 12px}.secure-note{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:30px}
+.plan-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:16px 0 22px}
+.plan-choice{position:relative;min-height:116px;padding:15px;text-align:left;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);color:var(--text);transition:.15s}
+.plan-choice:hover,.plan-choice.selected{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 15%,transparent);transform:translateY(-1px)}
+.plan-choice strong{display:block;font-size:25px;letter-spacing:-.8px}.plan-choice span{display:block;color:var(--muted);font-size:12px;margin-top:5px}.plan-choice small{display:inline-block;margin-top:10px;color:var(--accent-2);font-size:10px;font-weight:700}
+.payment-section{padding-top:18px;border-top:1px solid var(--line)}.payment-section h3,.history-title{font-size:14px;margin:0 0 10px}
+.payment-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.payment-method{display:flex;align-items:center;justify-content:center;gap:9px;min-height:64px;padding:10px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);cursor:pointer;font-size:12px;font-weight:700}
+.payment-method:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 15%,transparent)}
+.payment-method input{accent-color:var(--accent)}.payment-method img{width:29px;height:29px;object-fit:contain}
+.payment-instructions{padding:13px;margin:10px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);font-size:12px}
+.payment-instructions div{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:5px 0}.payment-instructions div span{min-width:64px;color:var(--muted)}.payment-instructions code{overflow-wrap:anywhere;font-size:11px}.payment-instructions small{display:block;color:var(--muted);margin-top:8px}
+.price-preview{padding:12px;margin:10px 0;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,var(--surface-2));font-size:13px;font-weight:700}
+.tracking-result{margin-top:10px;color:var(--accent-2);font-size:13px;font-weight:700}.history-title{margin-top:22px}
+.phone-entry{display:grid;grid-template-columns:minmax(145px,.8fr) minmax(0,1.2fr);gap:8px}.phone-entry .account-input{margin-top:5px}
+.admin-payment-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;padding:10px;margin:6px 0;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:12px}
+.payment-meta{min-width:180px;flex:1}.payment-meta strong{display:block}.payment-meta small{display:block;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:560px){.membership-card{padding:15px}.plan-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.payment-method{flex-direction:column;gap:4px}.phone-entry{grid-template-columns:1fr}.membership-heading{align-items:flex-start;flex-direction:column}.secure-note{display:none}}
