@@ -3,11 +3,19 @@
 const SUPABASE_URL='https://ucengeccmnlfaznbbetk.supabase.co';
 const SUPABASE_KEY='sb_publishable_C6MXhhhkCpZjm8jPL8oQqA_7Iio6ZgA';
 const API=SUPABASE_URL+'/functions/v1/live-tv-account';
+const $=id=>document.getElementById(id);
+if(!window.supabase?.createClient){
+ const open=$('accountOpen'),close=$('closeAuth'),modal=$('authModal');
+ if(open)open.addEventListener('click',()=>{if(modal)modal.style.display='flex';const status=$('authStatus');if(status)status.textContent='Authentication service could not load. Check your connection and reload.';});
+ if(close)close.addEventListener('click',()=>{if(modal)modal.style.display='none';});
+ console.error('Supabase client failed to load from both CDN sources.');
+ return;
+}
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);let user=null,profile=null,presence=null,chatTimer=null,editingPlanCode=null,adminMembers=[];
+let user=null,profile=null,presence=null,chatTimer=null,editingPlanCode=null,adminMembers=[];
 const email=u=>u.trim().toLowerCase()+'@users.rbxlive.invalid';
 const say=(id,msg)=>{if($(id))$(id).textContent=msg};
-async function api(body){const {data:{session}}=await sb.auth.getSession();const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?.access_token||SUPABASE_KEY)},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}
+async function api(body){const {data:{session}}=await sb.auth.getSession();const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?.access_token||SUPABASE_KEY)},body:JSON.stringify(body)});let j={};try{j=await r.json();}catch(_){throw Error('Server returned an invalid response.');}if(!r.ok)throw Error(j.error||'Request failed ('+r.status+')');return j}
 function openAuth(){ $('authModal').style.display='flex';say('authStatus','');}
 function closeAuth(){ $('authModal').style.display='none';}
 async function refreshProfile(){if(!user)return;const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;const end=profile.subscription_until?new Date(profile.subscription_until):null;const trialEnd=new Date(new Date(profile.trial_started_at).getTime()+10*60*1000);const access=end&&end>new Date()?'Subscription active until '+end.toLocaleString():trialEnd>new Date()?'Free trial: '+Math.max(0,Math.ceil((trialEnd-Date.now())/60000))+' min remaining':'Trial expired — choose a plan';say('memberSummary','Signed in as '+profile.username+' · Verification code: '+profile.verification_code+' · '+access+' · Lifetime approved spend: ৳'+Number(profile.lifetime_paid_total).toFixed(0));if($('cryptoAccountId'))$('cryptoAccountId').textContent=user.id;}
@@ -210,5 +218,5 @@ $('closeTrack').onclick=()=>$('trackModal').style.display='none';$('trackSearch'
 
 $('addBlockedTerm').onclick=async()=>{const term=$('blockedTermInput').value.trim().toLowerCase();if(term.length<2||term.length>60){say('adminStatus','Blocked term must be 2–60 characters.');return;}const {error}=await sb.from('chat_blocked_terms').insert({term});if(error)say('adminStatus',error.message);else{$('blockedTermInput').value='';say('adminStatus','Chat filter term added.');await loadBlockedTerms();}};
 $('createMember').onclick=async()=>{try{const raw=$('newPhoneNumber').value.replace(/[^0-9]/g,'').replace(/^0+/,'');if(raw.length<6)throw Error('Enter a valid phone number.');const phoneE164=$('newPhoneCountryCode').value+raw;const result=await api({action:'admin-create-user',targetUsername:$('newUsername').value.trim(),password:$('newPassword').value,phoneE164});say('adminStatus','Created '+result.username+'. Verification code is generated automatically.');$('newUsername').value='';$('newPassword').value='';$('newPhoneNumber').value='';}catch(e){say('adminStatus',e.message)}};
-(async()=>{await loadPublicPlans();await loadPublicAnnouncements();const {data:{session}}=await sb.auth.getSession();if(session)try{await afterLogin()}catch(e){console.error(e)};sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){user=null;}})})();
+(async()=>{await loadPublicPlans();await loadPublicAnnouncements();const {data:{session}}=await sb.auth.getSession();if(session)try{await afterLogin()}catch(e){console.error('Session restore failed:',e);say('authStatus','Session could not be restored: '+(e?.message||'Unknown error'));}sb.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){user=null;profile=null;}})})().catch(error=>{console.error('Account module startup failed:',error);say('authStatus','Account service startup failed: '+(error?.message||'Unknown error'));say('paymentStatus','Account service is temporarily unavailable. Reload the page.');});
 })();
