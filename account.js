@@ -58,7 +58,7 @@ async function trackPaymentById(id,target){
 async function loadMyPaymentHistory(){
  const box=$('myPaymentsList');box.replaceChildren();say('myPaymentsStatus','Loading your payments…');
  if(!user){say('myPaymentsStatus','Sign in to view your payments.');return;}
- const {data,error}=await sb.rpc('get_my_live_tv_payment_history');
+ const {data,error}=await sb.from('payment_requests').select('id,tracking_id,plan_name,plan_code,plan_duration_value,plan_duration_unit,plan_season_name,amount_bdt,status,payment_method,transaction_id,sender_number,crypto_sender_account,discount_coupon_code,original_amount_bdt,discount_amount_bdt,created_at,reviewed_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
  if(error){say('myPaymentsStatus','Could not load payment history: '+error.message);return;}
  if(!data?.length){box.textContent='No payment records yet.';say('myPaymentsStatus','');return;}
  data.forEach(p=>{
