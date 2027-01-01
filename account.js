@@ -4,7 +4,7 @@ const SUPABASE_URL='https://ucengeccmnlfaznbbetk.supabase.co';
 const SUPABASE_KEY='sb_publishable_C6MXhhhkCpZjm8jPL8oQqA_7Iio6ZgA';
 const API=SUPABASE_URL+'/functions/v1/live-tv-account';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const $=id=>document.getElementById(id);let user=null,profile=null,presence=null,chatTimer=null,editingPlanCode=null;
+const $=id=>document.getElementById(id);let user=null,profile=null,presence=null,chatTimer=null,editingPlanCode=null,adminMembers=[];
 const email=u=>u.trim().toLowerCase()+'@users.rbxlive.invalid';
 const say=(id,msg)=>{if($(id))$(id).textContent=msg};
 async function api(body){const {data:{session}}=await sb.auth.getSession();const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?.access_token||SUPABASE_KEY)},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error||'Request failed');return j}
@@ -13,7 +13,32 @@ function closeAuth(){ $('authModal').style.display='none';}
 async function refreshProfile(){if(!user)return;const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;const end=profile.subscription_until?new Date(profile.subscription_until):null;const trialEnd=new Date(new Date(profile.trial_started_at).getTime()+10*60*1000);const access=end&&end>new Date()?'Subscription active until '+end.toLocaleString():trialEnd>new Date()?'Free trial: '+Math.max(0,Math.ceil((trialEnd-Date.now())/60000))+' min remaining':'Trial expired — choose a plan';say('memberSummary','Signed in as '+profile.username+' · Verification code: '+profile.verification_code+' · '+access+' · Lifetime approved spend: ৳'+Number(profile.lifetime_paid_total).toFixed(0));if($('cryptoAccountId'))$('cryptoAccountId').textContent=user.id;}
 async function loadCoupons(){const {data,error}=await sb.from('reward_coupons').select('coupon_code,status,created_at').eq('owner_user_id',user.id).order('created_at',{ascending:false});if(error)throw error;$('couponList').textContent=data.length?'Coupons: '+data.map(x=>x.coupon_code+' ('+x.status+')').join(' · '):'No reward coupons yet. Every ৳1000 approved lifetime spend earns 5 free months.';}
 async function loadChat(){const {data,error}=await sb.from('chat_messages').select('username,body,created_at').order('created_at',{ascending:false}).limit(50);if(error)throw error;const box=$('chatLog');box.replaceChildren();data.reverse().forEach(m=>{const row=document.createElement('div');row.className='chat-line';const name=document.createElement('b');name.textContent=m.username+': ';row.append(name,document.createTextNode(m.body));box.append(row)});box.scrollTop=box.scrollHeight;}
-async function loadMembers(){const {data,error}=await sb.from('profiles').select('id,username,verification_code,is_banned,subscription_until,lifetime_paid_total').order('created_at',{ascending:false}).limit(100);const box=$('memberList');box.replaceChildren();if(error){box.textContent=error.message;return;}say('adminMemberCount',data.length);say('adminBannedCount',data.filter(x=>x.is_banned).length);for(const m of data){const row=document.createElement('div');row.className='plan';const info=document.createElement('span');info.textContent=m.username+' · '+m.verification_code+' · '+(m.is_banned?'BANNED':'Active')+' · ৳'+Number(m.lifetime_paid_total).toFixed(0);const isOwner=m.id==='ab05a1cf-c280-4d67-a57d-88d529c18ee8';if(isOwner){const protectedLabel=document.createElement('span');protectedLabel.className='muted';protectedLabel.textContent='Owner · Protected';row.append(info,protectedLabel);}else{const btn=document.createElement('button');btn.className='account-action';btn.textContent=m.is_banned?'Unban':'Ban';btn.onclick=async()=>{const {error:e}=await sb.from('profiles').update({is_banned:!m.is_banned}).eq('id',m.id);say('adminStatus',e?.message||('Updated '+m.username));if(!e)loadMembers()};const remove=document.createElement('button');remove.className='account-action';remove.textContent='Delete';remove.title='Permanently delete this member account';remove.onclick=async()=>{if(!confirm('Permanently delete '+m.username+'? This cannot be undone.'))return;remove.disabled=true;try{await api({action:'admin-delete-user',targetUserId:m.id});say('adminStatus','Deleted member account: '+m.username);await loadMembers();}catch(err){say('adminStatus','Delete failed: '+err.message);remove.disabled=false;}};row.append(info,btn,remove);}box.append(row)}}
+function renderAdminMembers(){
+ const box=$('memberList');if(!box)return;box.replaceChildren();
+ const term=($('adminMemberSearch')?.value||'').trim().toLowerCase();
+ const matches=adminMembers.filter(m=>!term||[m.username,m.verification_code,m.id].some(v=>String(v||'').toLowerCase().includes(term)));
+ say('adminMemberShown',matches.length+' shown');
+ if(!matches.length){box.textContent=term?'No users match that search.':'No members found.';return;}
+ for(const m of matches){
+  const row=document.createElement('div');row.className='plan admin-member-row';
+  const info=document.createElement('span');info.className='admin-member-info';info.textContent=m.username+' · Unique ID: '+m.id+' · Verification ID: '+(m.verification_code||'—')+' · '+(m.is_banned?'BANNED':'Active')+' · ৳'+Number(m.lifetime_paid_total).toFixed(0);
+  const isOwner=m.id==='ab05a1cf-c280-4d67-a57d-88d529c18ee8';
+  if(isOwner){const protectedLabel=document.createElement('span');protectedLabel.className='muted';protectedLabel.textContent='Owner · Protected';row.append(info,protectedLabel);}
+  else{
+   const btn=document.createElement('button');btn.className='account-action';btn.textContent=m.is_banned?'Unban':'Ban';btn.onclick=async()=>{btn.disabled=true;const {error:e}=await sb.from('profiles').update({is_banned:!m.is_banned}).eq('id',m.id);say('adminStatus',e?.message||('Updated '+m.username));if(!e)await loadMembers();else btn.disabled=false;};
+   const remove=document.createElement('button');remove.className='account-action';remove.textContent='Delete';remove.title='Permanently delete this member account';remove.onclick=async()=>{if(!confirm('Permanently delete '+m.username+'? This cannot be undone.'))return;remove.disabled=true;try{await api({action:'admin-delete-user',targetUserId:m.id});say('adminStatus','Deleted member account: '+m.username);await loadMembers();}catch(err){say('adminStatus','Delete failed: '+err.message);remove.disabled=false;}};
+   row.append(info,btn,remove);
+  }
+  box.append(row);
+ }
+}
+async function loadMembers(){
+ const {data,error}=await sb.from('profiles').select('id,username,verification_code,is_banned,subscription_until,lifetime_paid_total').order('created_at',{ascending:false}).limit(1000);
+ const box=$('memberList');if(error){box.textContent=error.message;return;}
+ adminMembers=data||[];say('adminMemberCount',adminMembers.length);say('adminBannedCount',adminMembers.filter(x=>x.is_banned).length);
+ const search=$('adminMemberSearch');if(search&&!search.dataset.bound){search.addEventListener('input',renderAdminMembers);search.dataset.bound='1';}
+ renderAdminMembers();
+}
 async function loadPaymentAttempts(){
  if(!user){say('paymentAttemptsInfo','Sign in to see payment submission limit.');return;}
  const since=new Date(Date.now()-24*60*60*1000).toISOString();
