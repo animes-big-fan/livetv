@@ -114,7 +114,7 @@ a{color:var(--accent-2)}
 @media(max-width:480px){.recommendations .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.recommendations .card{padding:6px}.recommendations .cardname{font-size:11px}.recommendations .cardmeta{font-size:10px}}
 
 /* Refined motion and responsive admin dashboard */
-.card,.account-card,.admin-stat,.browse-menu{animation:rb-fade-up .28s ease both}
+.account-card,.admin-stat,.browse-menu{animation:rb-fade-up .28s ease both}
 @keyframes rb-fade-up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 button,.card{transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
 button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
