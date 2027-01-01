@@ -157,3 +157,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 @media(max-width:560px){.membership-card{padding:15px}.plan-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.payment-method{flex-direction:column;gap:4px}.phone-entry{grid-template-columns:1fr}.membership-heading{align-items:flex-start;flex-direction:column}.secure-note{display:none}}
 
 .admin-plan-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin-plan-row>span{flex:1;min-width:180px;overflow-wrap:anywhere}.danger-action{border-color:color-mix(in srgb,var(--danger) 55%,var(--line));color:var(--danger)}.danger-action:hover{background:color-mix(in srgb,var(--danger) 10%,var(--surface-2))}
+
+.crypto-sender-label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px;color:var(--text)}
+#cryptoSenderAccount{margin:0 0 10px}
