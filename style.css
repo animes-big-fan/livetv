@@ -170,3 +170,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 .admin-plan-form .admin-field:last-child button{width:100%;margin-bottom:4px}
 
 .admin-member-search{max-width:560px;margin:8px 0 2px}.admin-member-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin-member-info{flex:1;min-width:220px;overflow-wrap:anywhere}
+
+/* Announcement ticker and member payment history */
+.announcement-ticker{position:relative;z-index:20;overflow:hidden;padding:9px 0;border-bottom:1px solid var(--line);background:var(--surface-2);color:var(--text)}
+.announcement-ticker-track{display:flex;align-items:center;width:max-content;gap:48px;min-width:100%;padding-left:100%;animation:rb-announcement-scroll 34s linear infinite}
+.announcement-ticker:hover .announcement-ticker-track{animation-play-state:paused}
+.announcement-item{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;font-size:12px}
+.announcement-item b{padding:3px 7px;border-radius:5px;background:var(--accent);color:white;font-size:9px;letter-spacing:.7px}
+.announcement-item code{padding:3px 7px;border:1px dashed var(--accent);border-radius:5px;color:var(--accent-2);font-weight:800}
+@keyframes rb-announcement-scroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.my-payments-panel{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.payment-detail-expand{flex:1 0 100%;padding:8px;border-top:1px solid var(--line);color:var(--muted)}
+.payment-detail-expand summary{cursor:pointer;font-weight:700;color:var(--text)}
+.payment-detail-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px;font-size:11px;overflow-wrap:anywhere}
+@media(max-width:560px){.payment-detail-body{grid-template-columns:1fr}.announcement-ticker-track{animation-duration:27s}}
+@media(prefers-reduced-motion:reduce){.announcement-ticker-track{animation:none;padding-left:12px;flex-wrap:wrap;width:auto}}
