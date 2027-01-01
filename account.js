@@ -64,9 +64,9 @@ function downloadInvoice(p,member){
   const totalDuration=durationValue>0&&durationHours>0?[
    ['Total hours',durationHours.toLocaleString('en-US',{maximumFractionDigits:2})+' hours'],
    ['Total days',(durationHours/24).toLocaleString('en-US',{maximumFractionDigits:2})+' days'],
-   ['Total months',(durationHours/720).toLocaleString('en-US',{maximumFractionDigits:2})+' months'],
-   ['Total years',(durationHours/8760).toLocaleString('en-US',{maximumFractionDigits:2})+' years']
-  ]:[['Total hours','—'],['Total days','—'],['Total months','—'],['Total years','—']];
+   ['Total months (30-day)',(durationHours/720).toLocaleString('en-US',{maximumFractionDigits:2})+' months'],
+   ['Total years (365-day)',(durationHours/8760).toLocaleString('en-US',{maximumFractionDigits:2})+' years']
+  ]:[['Total hours','—'],['Total days','—'],['Total months (30-day)','—'],['Total years (365-day)','—']];
   const left=18,valueX=78,right=18,valueWidth=pageWidth-valueX-right;let y=48;
   const safeDate=value=>{if(!value)return '—';const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString();};
   doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('RB-ByTE Tv',left,22);
