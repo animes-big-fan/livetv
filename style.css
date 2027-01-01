@@ -198,3 +198,64 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 .chat-admin-note strong{color:var(--accent-2)}
 .chat-admin-actions{display:flex;justify-content:flex-end;margin-top:6px}
 .chat-admin-actions .account-action{font-size:10px;padding:5px 8px}
+
+
+/* Mobile-first navigation and touch improvements */
+.mobile-anchor{display:block;position:relative;top:-76px;visibility:hidden;height:0}
+.mobile-dock{display:none}
+button,a,input,select,summary{touch-action:manipulation}
+button,.account-action,.account-btn,.theme-toggle,.browse-toggle{min-height:40px}
+.admin-member-info{overflow-wrap:anywhere;line-height:1.45}
+@media(max-width:760px){
+ .mobile-dock{position:fixed;z-index:1000;left:0;right:0;bottom:0;display:flex;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(16px);box-shadow:0 -8px 28px rgba(0,0,0,.18)}
+ .mobile-dock button{flex:1;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--surface-2);color:var(--text);font:inherit;font-size:13px;font-weight:750}
+ .mobile-dock button.dock-active{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--surface-2));color:var(--accent-2)}
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .layout,.shell,.main{min-width:0;width:100%;max-width:100%}
+ .watch-layout{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+ .watch-main,.recommendations{width:100%;min-width:0}
+ .recommendations{order:2;max-height:none;overflow:visible;padding:0}
+ .recommendations .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .recommendations .card{min-width:0;display:block;padding:8px}
+ .recommendations .logo{width:100%;margin:0 0 7px;aspect-ratio:16/9}
+ .recommendations .cardname,.recommendations .cardmeta{white-space:normal;overflow-wrap:anywhere}
+ .playerbox{margin-bottom:0}
+ .video-wrap{width:100%;aspect-ratio:16/9;max-height:58vh}
+ .video-wrap video{width:100%;height:100%;object-fit:contain}
+ .account-area{display:flex;flex-direction:column;gap:12px;margin-bottom:18px}
+ .account-area>.account-card{width:100%;min-width:0}
+ .account-card{padding:14px}
+ .account-row{display:flex;flex-wrap:wrap;gap:8px}
+ .account-row>.account-input{min-width:0;flex:1 1 100%!important;width:100%;margin:0!important}
+ .account-row>.account-action{flex:1 1 auto;min-width:0}
+ .payment-methods{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .payment-method{min-width:0;min-height:68px;padding:7px 4px}
+ .payment-method img{width:25px;height:25px}
+ .payment-method span{font-size:11px}
+ .plan-picker{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .plan-choice{min-width:0;min-height:104px;padding:11px}
+ .plan-choice strong{font-size:21px}
+ .admin-head{flex-direction:column;align-items:stretch}
+ .admin-head>.account-action{width:100%}
+ .admin-stats{gap:8px}
+ .admin-stat{min-width:0;padding:11px}
+ .admin-member-row,.admin-plan-row,.admin-payment-row{align-items:stretch}
+ .admin-member-info{flex:1 1 100%;min-width:0}
+ .admin-member-row>.account-action,.admin-plan-row>.account-action{flex:1 1 auto}
+ .admin-plan-form{grid-template-columns:1fr}
+ .admin-plan-form .admin-field{width:100%}
+ .chat-log{height:min(42vh,320px)}
+ .footer{padding-bottom:10px}
+}
+@media(max-width:390px){
+ .top{padding-left:9px;padding-right:9px}
+ .brand{font-size:17px}
+ .account-actions{gap:6px}
+ .account-btn,.theme-toggle{font-size:11px;padding:8px 9px}
+ .recommendations .grid{gap:7px}
+ .recommendations .card{padding:6px}
+ .recommendations .cardname{font-size:11px}
+ .recommendations .cardmeta{font-size:10px}
+ .mobile-dock{gap:6px;padding-left:8px;padding-right:8px}
+ .mobile-dock button{font-size:12px}
+}
