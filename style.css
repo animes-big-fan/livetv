@@ -160,3 +160,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 
 .crypto-sender-label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px;color:var(--text)}
 #cryptoSenderAccount{margin:0 0 10px}
+
+/* Admin plan editor field explanations */
+.admin-plan-form .admin-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.admin-plan-form .admin-field label{font-size:12px;font-weight:700;color:var(--text)}
+.admin-plan-form .admin-field small{font-size:11px;line-height:1.45;color:var(--muted)}
+.admin-plan-form .admin-field .account-input{width:100%}
+.admin-plan-form .admin-field:last-child{align-self:stretch;justify-content:center}
+.admin-plan-form .admin-field:last-child button{width:100%;margin-bottom:4px}
