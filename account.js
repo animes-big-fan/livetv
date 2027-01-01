@@ -15,7 +15,7 @@ const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,profile=null,presence=null,chatTimer=null,editingPlanCode=null,adminMembers=[];
 const email=u=>u.trim().toLowerCase()+'@users.rbxlive.invalid';
 const say=(id,msg)=>{if($(id))$(id).textContent=msg};
-function guardAdminAction(label,fn){return async function(...args){if(!isLiveTvAdmin()){say('adminStatus','Admin access required. Please sign in again.');return;}try{return await fn.apply(this,args);}catch(error){console.error('Admin action failed:',label,error);say('adminStatus',label+' failed: '+(error?.message||'Unknown error'));}}}
+function guardAdminAction(label,fn){return async function(...args){try{const {data:{user:current},error:authError}=await sb.auth.getUser();if(authError)throw authError;user=current;if(!isLiveTvAdmin()){say('adminStatus','Admin access required. Please sign in again.');return;}return await fn.apply(this,args);}catch(error){console.error('Admin action failed:',label,error);say('adminStatus',label+' failed: '+(error?.message||'Unknown error'));}}}
 async function api(body){const {data:{session}}=await sb.auth.getSession();const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPABASE_KEY,'Authorization':'Bearer '+(session?.access_token||SUPABASE_KEY)},body:JSON.stringify(body)});let j={};try{j=await r.json();}catch(_){throw Error('Server returned an invalid response.');}if(!r.ok)throw Error(j.error||'Request failed ('+r.status+')');return j}
 function openAuth(){ $('authModal').style.display='flex';say('authStatus','');}
 function closeAuth(){ $('authModal').style.display='none';}
@@ -223,7 +223,35 @@ async function loadDiscountCoupons(){
  if(!data?.length){box.textContent='No discount coupons created.';return;}
  data.forEach(c=>{const row=document.createElement('div');row.className='plan admin-plan-row';const expired=!!(c.expires_at&&new Date(c.expires_at)<=new Date());const reached=Number(c.uses_count)>=Number(c.max_uses);const state=expired?'Expired':reached?'Limit Reached':!c.is_active?'Disabled':'Active';const label=document.createElement('span');label.textContent=c.coupon_code+' · '+c.discount_percent+'% · '+c.uses_count+'/'+c.max_uses+' uses · '+(c.expires_at?'Expires '+new Date(c.expires_at).toLocaleString():'No expiry')+' · '+state;const btn=document.createElement('button');btn.className='account-action';btn.textContent=c.is_active?'Disable':'Enable';btn.type='button';btn.onclick=async()=>{btn.disabled=true;try{const {data,error:e}=await sb.from('discount_coupons').update({is_active:!c.is_active}).eq('id',c.id).select('id').maybeSingle();if(e)throw e;if(!data)throw Error('No coupon was updated.');say('adminStatus','Coupon updated.');await loadDiscountCoupons();}catch(e){say('adminStatus','Coupon update failed: '+e.message);btn.disabled=false;}};const del=document.createElement('button');del.className='account-action danger-action';del.textContent='Delete';del.type='button';del.onclick=guardAdminAction('Delete discount coupon',async()=>{if(!confirm('Permanently delete coupon '+c.coupon_code+'?'))return;del.disabled=true;try{const {data,error:e}=await sb.from('discount_coupons').delete().eq('id',c.id).select('id');if(e)throw e;if(!data?.length)throw Error('No coupon was deleted.');say('adminStatus','Coupon deleted.');await loadDiscountCoupons();}catch(e){say('adminStatus','Coupon delete failed: '+e.message);del.disabled=false;}});row.append(label,btn,del);box.append(row);});
 }
-async function afterLogin(){const {data:{user:u}}=await sb.auth.getUser();user=u;if(!user)return;profile=null;$('membershipCard').classList.toggle('hidden',isLiveTvAdmin());$('accountOpen').classList.add('hidden');$('profileOpen').classList.remove('hidden');$('accountLogout').classList.remove('hidden');closeAuth();await refreshProfile();await loadCoupons();await updatePaymentPreview();await loadChat();await loadPaymentAttempts();await refreshAdmin();startPresence();if(chatTimer)clearInterval(chatTimer);chatTimer=setInterval(()=>{loadChat().catch(()=>{});refreshProfile().catch(()=>{});loadPaymentAttempts().catch(()=>{})},15000);}
+async function afterLogin(){
+ const {data:{user:u},error:authError}=await sb.auth.getUser();
+ if(authError)throw authError;
+ user=u;if(!user)return;
+ profile=null;
+ const admin=isLiveTvAdmin();
+ $('membershipCard').classList.toggle('hidden',admin);
+ $('accountOpen').classList.add('hidden');
+ $('profileOpen').classList.remove('hidden');
+ $('accountLogout').classList.remove('hidden');
+ closeAuth();
+ if(admin){
+  $('adminArea').classList.remove('hidden');
+  say('adminStatus','Admin authenticated. Loading dashboard…');
+  await refreshAdmin().catch(error=>say('adminStatus','Admin dashboard failed: '+(error?.message||'Unknown error')));
+ }else{
+  $('adminArea').classList.add('hidden');
+ }
+ const failed=[];
+ for(const [label,task] of [['Profile',refreshProfile],['Coupons',loadCoupons],['Payment preview',updatePaymentPreview],['Community chat',loadChat]]){
+  try{await task();}catch(error){console.error(label+' startup failed:',error);failed.push(label+': '+(error?.message||'Unknown error'));}
+ }
+ loadPaymentAttempts();
+ startPresence();
+ if(chatTimer)clearInterval(chatTimer);
+ chatTimer=setInterval(()=>{loadChat().catch(error=>console.error('Chat refresh failed:',error));refreshProfile().catch(error=>console.error('Profile refresh failed:',error));loadPaymentAttempts();},15000);
+ if(admin&&failed.length)say('adminStatus','Dashboard available; some member widgets failed: '+failed.join(' | '));
+ else if(!admin&&failed.length)say('authStatus','Signed in, but some account widgets failed: '+failed.join(' | '));
+}
 function startPresence(){if(presence)sb.removeChannel(presence);presence=sb.channel('rbx-live-tv-online',{config:{presence:{key:user.id}}});presence.on('presence',{event:'sync'},()=>{const count=Object.keys(presence.presenceState()).length;say('onlineCount',count+' online');say('chatOnline','· '+count+' online')}).subscribe(async status=>{if(status==='SUBSCRIBED')await presence.track({username:profile?.username||'member',online_at:new Date().toISOString()})});}
 window.liveTvGate=async()=>{if(!user){openAuth();say('authStatus','Login to watch channels.');return false;}const {data,error}=await sb.rpc('can_watch_live_tv');if(error){alert(error.message);return false;}if(!data){alert('Your 10-minute trial has ended or your subscription expired. Select a plan and submit payment.');$('memberArea').scrollIntoView({behavior:'smooth'});return false;}return true;};
 $('accountOpen').onclick=openAuth;$('profileOpen').onclick=()=>{$('memberArea').scrollIntoView({behavior:'smooth'});};$('closeAuth').onclick=closeAuth;$('authModal').addEventListener('click',e=>{if(e.target===$('authModal'))closeAuth()});
