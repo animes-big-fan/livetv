@@ -58,14 +58,24 @@ function downloadInvoice(p,member){
  try{
   const doc=new JsPDF({unit:'mm',format:'a4'}),pageHeight=doc.internal.pageSize.getHeight(),pageWidth=doc.internal.pageSize.getWidth();
   const username=member?.username||p.username||'Member',phone=member?.phone_e164||p.phone_e164||'Not provided';
+  const uniqueId=member?.id||p.user_id||'Not available';
+  const durationValue=Number(p.plan_duration_value)||0,durationUnit=String(p.plan_duration_unit||'').toLowerCase();
+  const durationHours=durationValue*({hour:1,day:24,week:168,month:720,year:8760}[durationUnit]||0);
+  const totalDuration=durationValue>0&&durationHours>0?[
+   ['Total hours',durationHours.toLocaleString('en-US',{maximumFractionDigits:2})+' hours'],
+   ['Total days',(durationHours/24).toLocaleString('en-US',{maximumFractionDigits:2})+' days'],
+   ['Total months',(durationHours/720).toLocaleString('en-US',{maximumFractionDigits:2})+' months'],
+   ['Total years',(durationHours/8760).toLocaleString('en-US',{maximumFractionDigits:2})+' years']
+  ]:[['Total hours','—'],['Total days','—'],['Total months','—'],['Total years','—']];
   const left=18,valueX=78,right=18,valueWidth=pageWidth-valueX-right;let y=48;
   const safeDate=value=>{if(!value)return '—';const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString();};
   doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('RB-ByTE Tv',left,22);
   doc.setFontSize(15);doc.text('PAYMENT INVOICE',left,34);doc.setFontSize(9);doc.setFont('helvetica','normal');
   const lines=[
-   ['Tracking ID',p.tracking_id||'—'],['Username',username],['Phone number',phone],
+   ['Tracking ID',p.tracking_id||'—'],['Username',username],['Unique ID',uniqueId],['Phone number',phone],
    ['Plan',p.plan_name||p.plan_code||'—'],
    ['Duration',p.plan_duration_value?formatPlanDuration(p.plan_duration_value,p.plan_duration_unit):'—'],
+   ...totalDuration,
    ['Season',p.plan_season_name||'—'],['Payment method',String(p.payment_method||'').toUpperCase()],
    ['Transaction ID / Hash',p.transaction_id||'—'],['Sender number',p.sender_number||'N/A (crypto)'],
    ['Crypto sending account',p.crypto_sender_account||'N/A'],
