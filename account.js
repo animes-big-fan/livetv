@@ -59,45 +59,55 @@ function downloadInvoice(p,member){
  const JsPDF=window.jspdf?.jsPDF;
  if(typeof JsPDF!=='function'){alert('PDF library is unavailable. Check your internet connection, reload the page and try again.');return;}
  try{
-  const doc=new JsPDF({unit:'mm',format:'a4'}),pageHeight=doc.internal.pageSize.getHeight(),pageWidth=doc.internal.pageSize.getWidth();
+  const doc=new JsPDF({unit:'mm',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  const left=16,right=16,contentW=W-left-right;
   const username=member?.username||p.username||'Member',phone=member?.phone_e164||p.phone_e164||'Not provided';
   const uniqueId=member?.member_code||p.member_code||'Not available';
-  const durationValue=Number(p.plan_duration_value)||0,durationUnit=String(p.plan_duration_unit||'').toLowerCase();
-  const durationHours=durationValue*({hour:1,day:24,week:168,month:720,year:8760}[durationUnit]||0);
-  const totalDuration=durationValue>0&&durationHours>0?[
-   ['Total hours',durationHours.toLocaleString('en-US',{maximumFractionDigits:2})+' hours'],
-   ['Total days',(durationHours/24).toLocaleString('en-US',{maximumFractionDigits:2})+' days'],
-   ['Total months (30-day)',(durationHours/720).toLocaleString('en-US',{maximumFractionDigits:2})+' months'],
-   ['Total years (365-day)',(durationHours/8760).toLocaleString('en-US',{maximumFractionDigits:2})+' years']
-  ]:[['Total hours','—'],['Total days','—'],['Total months (30-day)','—'],['Total years (365-day)','—']];
-  const left=18,valueX=78,right=18,valueWidth=pageWidth-valueX-right;let y=48;
-  const safeDate=value=>{if(!value)return '—';const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString();};
-  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('RB-ByTE Tv',left,22);
-  doc.setFontSize(15);doc.text('PAYMENT INVOICE',left,34);doc.setFontSize(9);doc.setFont('helvetica','normal');
-  const lines=[
-   ['Tracking ID',p.tracking_id||'—'],['Username',username],['Unique ID',uniqueId],['Phone number',phone],
-   ['Plan',p.plan_name||p.plan_code||'—'],
-   ['Duration',p.plan_duration_value?formatPlanDuration(p.plan_duration_value,p.plan_duration_unit):'—'],
-   ...totalDuration,
-   ['Season',p.plan_season_name||'—'],['Payment method',String(p.payment_method||'').toUpperCase()],
-   ['Transaction ID / Hash',p.transaction_id||'—'],['Sender number',p.sender_number||'N/A (crypto)'],
-   ['Crypto sending account',p.crypto_sender_account||'N/A'],
-   ['Original amount','BDT '+(p.original_amount_bdt??p.amount_bdt??'—')],
-   ['Discount','BDT '+(p.discount_amount_bdt??0)],['Coupon',p.discount_coupon_code||'—'],
-   ['Amount paid','BDT '+(p.amount_bdt??'—')],['Status',String(p.status||'approved').toUpperCase()],
-   ['Payment date',safeDate(p.created_at)],['Approved date',safeDate(p.reviewed_at)]
-  ];
-  for(const [label,value] of lines){
-   const labelLines=doc.splitTextToSize(String(label),52),valueLines=doc.splitTextToSize(String(value??'—'),valueWidth);
-   const rowHeight=Math.max(labelLines.length,valueLines.length)*5+4;
-   if(y+rowHeight>pageHeight-24){doc.addPage();y=20;doc.setFontSize(9);}
-   doc.setFont('helvetica','bold');doc.text(labelLines,left,y);
-   doc.setFont('helvetica','normal');doc.text(valueLines,valueX,y);
-   y+=rowHeight;
-  }
-  if(y+18>pageHeight-10){doc.addPage();y=20;}
-  doc.setFontSize(8);doc.setFont('helvetica','normal');
-  doc.text('This invoice confirms the membership payment recorded by RB-ByTE Tv.',left,y+8);
+  const value=Number(p.plan_duration_value)||0,unit=String(p.plan_duration_unit||'').toLowerCase();
+  const hours=value*({hour:1,day:24,week:168,month:720,year:8760}[unit]||0);
+  const days=hours/24;
+  const durationLabel=value>0?formatPlanDuration(value,unit):'Not recorded';
+  const accessEnd=member?.subscription_until||p.subscription_until;
+  const accessMs=accessEnd?new Date(accessEnd).getTime()-Date.now():NaN;
+  const accessLabel=Number.isFinite(accessMs)&&accessMs>0?formatRemainingTime(accessMs)+' remaining':'No active access';
+  const safeDate=v=>{if(!v)return '—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('en-GB');};
+  const money=v=>'৳'+Number(v||0).toLocaleString('en-BD',{maximumFractionDigits:2});
+  let y=0;
+  // Branded header
+  doc.setFillColor(17,24,39);doc.rect(0,0,W,48,'F');
+  doc.setFillColor(34,197,94);doc.roundedRect(left,12,11,11,2,2,'F');
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text('RB-ByTE Tv',left+16,21);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(203,213,225);doc.text('MEMBERSHIP & PAYMENT RECORD',left+16,28);
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.setTextColor(255,255,255);doc.text('INVOICE',W-right,20,{align:'right'});
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(203,213,225);doc.text(String(p.status||'approved').toUpperCase(),W-right,28,{align:'right'});
+  y=58;
+  // Invoice reference and amount summary
+  doc.setFillColor(243,246,250);doc.roundedRect(left,y,contentW,25,3,3,'F');
+  doc.setTextColor(100,116,139);doc.setFont('helvetica','bold');doc.setFontSize(7);doc.text('TRACKING ID',left+5,y+8);
+  doc.setTextColor(15,23,42);doc.setFontSize(10);doc.text(String(p.tracking_id||'—'),left+5,y+16);
+  doc.setTextColor(100,116,139);doc.setFontSize(7);doc.text('AMOUNT PAID',W-right-5,y+8,{align:'right'});
+  doc.setTextColor(22,163,74);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(money(p.amount_bdt),W-right-5,y+17,{align:'right'});
+  y+=34;
+  const section=(title)=>{doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(15,23,42);doc.text(title,left,y);y+=5;doc.setDrawColor(226,232,240);doc.setLineWidth(.3);doc.line(left,y,W-right,y);y+=5;};
+  const row=(label,val)=>{const text=String(val??'—');const lines=doc.splitTextToSize(text,contentW-48);const rh=Math.max(6,lines.length*4.2+2);if(y+rh>H-17){doc.addPage();y=18;}doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(100,116,139);doc.text(label,left,y);doc.setFont('helvetica','bold');doc.setTextColor(30,41,59);doc.text(lines,left+48,y);y+=rh;};
+  section('MEMBER DETAILS');
+  row('Username',username);row('Member unique ID',uniqueId);row('Phone number',phone);
+  y+=3;section('MEMBERSHIP DETAILS');
+  row('Plan name',p.plan_name||p.plan_code||'—');row('Season',p.plan_season_name||'—');row('Purchased plan duration',durationLabel);
+  row('Total plan hours',hours>0?hours.toLocaleString('en-US',{maximumFractionDigits:2})+' hours':'—');
+  row('Equivalent duration',hours>0?days.toLocaleString('en-US',{maximumFractionDigits:2})+' days (24 hours/day)':'—');
+  row('Current access remaining',accessLabel);
+  row('Access valid until',safeDate(accessEnd));
+  y+=3;section('PAYMENT DETAILS');
+  row('Payment method',String(p.payment_method||'').toUpperCase());row('Transaction ID / Hash',p.transaction_id||'—');
+  row('Sender number',p.sender_number||'N/A');row('Crypto sending account',p.crypto_sender_account||'N/A');
+  row('Original amount',money(p.original_amount_bdt??p.amount_bdt));row('Discount',money(p.discount_amount_bdt));
+  row('Coupon code',p.discount_coupon_code||'—');row('Final amount paid',money(p.amount_bdt));
+  row('Payment status',String(p.status||'approved').toUpperCase());row('Payment submitted',safeDate(p.created_at));row('Approved at',safeDate(p.reviewed_at));
+  if(y>H-30){doc.addPage();y=18;}else y+=7;
+  doc.setFillColor(243,246,250);doc.roundedRect(left,y,contentW,18,2,2,'F');
+  doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(51,65,85);doc.text('Thank you for choosing RB-ByTE Tv.',left+5,y+7);
+  doc.setFont('helvetica','normal');doc.setFontSize(7);doc.setTextColor(100,116,139);doc.text('Keep this invoice as your payment record. Access remaining reflects the account at the time this PDF is generated.',left+5,y+12);
   const tracking=String(p.tracking_id||'payment').replace(/[^A-Za-z0-9_-]/g,'-').slice(0,60);
   doc.save('RB-ByTE-Invoice-'+tracking+'.pdf');
  }catch(error){console.error('Invoice PDF generation failed:',error);alert('PDF generation failed: '+(error?.message||'Unknown error'));}
@@ -146,9 +156,9 @@ function clearAnnouncementForm(){['announcementHeadline','announcementMessage','
 async function loadAdminPaymentHistory(){
  const {data,error}=await sb.from('payment_requests').select('id,user_id,tracking_id,plan_code,plan_name,plan_duration_value,plan_duration_unit,plan_season_name,amount_bdt,status,payment_method,transaction_id,sender_number,crypto_sender_account,created_at,reviewed_at,original_amount_bdt,discount_amount_bdt,discount_coupon_code').order('created_at',{ascending:false}).limit(500);
  const box=$('adminPaymentHistory');box.replaceChildren();if(error){box.textContent=error.message;return;}
- const ids=[...new Set((data||[]).map(p=>p.user_id))];const {data:profiles}=ids.length?await sb.from('profiles').select('id,username,member_code,phone_e164').in('id',ids):{data:[]};const map=new Map((profiles||[]).map(x=>[x.id,x]));
+ const ids=[...new Set((data||[]).map(p=>p.user_id))];const {data:profiles}=ids.length?await sb.from('profiles').select('id,username,member_code,phone_e164,subscription_until').in('id',ids):{data:[]};const map=new Map((profiles||[]).map(x=>[x.id,x]));
  if(!data?.length){box.textContent='No payment history.';return;}
- data.forEach(p=>{const profileRow=map.get(p.user_id)||{};const row=document.createElement('div');row.className='admin-payment-row';const meta=document.createElement('div');meta.className='payment-meta';const title=document.createElement('strong');title.textContent=(profileRow.username||'Unknown')+' · '+p.tracking_id+' · '+p.status.toUpperCase();const detail=document.createElement('small');detail.textContent='৳'+p.amount_bdt+' · '+(p.plan_name||p.plan_code)+' · '+formatPlanDuration(p.plan_duration_value,p.plan_duration_unit)+(p.plan_season_name?' · '+p.plan_season_name:'')+' · '+String(p.payment_method).toUpperCase()+(p.crypto_sender_account?' · From: '+p.crypto_sender_account:'')+' · '+(profileRow.phone_e164||'No phone')+' · '+(p.transaction_id||'—')+(p.discount_coupon_code?' · Coupon '+p.discount_coupon_code+' · Discount ৳'+(p.discount_amount_bdt||0):'')+' · '+new Date(p.created_at).toLocaleString();meta.append(title,detail);row.append(meta);if(p.status==='approved'){const b=document.createElement('button');b.className='account-action';b.textContent='Invoice PDF';b.onclick=()=>downloadInvoice({...p,username:profileRow.username,phone_e164:profileRow.phone_e164},profileRow);row.append(b);}box.append(row);});
+ data.forEach(p=>{const profileRow=map.get(p.user_id)||{};const row=document.createElement('div');row.className='admin-payment-row';const meta=document.createElement('div');meta.className='payment-meta';const title=document.createElement('strong');title.textContent=(profileRow.username||'Unknown')+' · '+p.tracking_id+' · '+p.status.toUpperCase();const detail=document.createElement('small');detail.textContent='৳'+p.amount_bdt+' · '+(p.plan_name||p.plan_code)+' · '+formatPlanDuration(p.plan_duration_value,p.plan_duration_unit)+(p.plan_season_name?' · '+p.plan_season_name:'')+' · '+String(p.payment_method).toUpperCase()+(p.crypto_sender_account?' · From: '+p.crypto_sender_account:'')+' · '+(profileRow.phone_e164||'No phone')+' · '+(p.transaction_id||'—')+(p.discount_coupon_code?' · Coupon '+p.discount_coupon_code+' · Discount ৳'+(p.discount_amount_bdt||0):'')+' · '+new Date(p.created_at).toLocaleString();meta.append(title,detail);row.append(meta);if(p.status==='approved'){const b=document.createElement('button');b.className='account-action';b.textContent='Invoice PDF';b.onclick=()=>downloadInvoice({...p,username:profileRow.username,phone_e164:profileRow.phone_e164,subscription_until:profileRow.subscription_until},profileRow);row.append(b);}box.append(row);});
 }
 async function loadPendingPayments(){
  const {data,error}=await sb.from('payment_requests').select('id,user_id,tracking_id,plan_code,plan_name,plan_duration_value,plan_duration_unit,plan_season_name,amount_bdt,sender_number,crypto_sender_account,transaction_id,payment_method,discount_coupon_code,original_amount_bdt,discount_amount_bdt,created_at').eq('status','pending').order('created_at');
