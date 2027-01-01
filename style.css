@@ -155,3 +155,5 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 .admin-payment-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;padding:10px;margin:6px 0;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);font-size:12px}
 .payment-meta{min-width:180px;flex:1}.payment-meta strong{display:block}.payment-meta small{display:block;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:560px){.membership-card{padding:15px}.plan-picker{grid-template-columns:repeat(2,minmax(0,1fr))}.payment-method{flex-direction:column;gap:4px}.phone-entry{grid-template-columns:1fr}.membership-heading{align-items:flex-start;flex-direction:column}.secure-note{display:none}}
+
+.admin-plan-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.admin-plan-row>span{flex:1;min-width:180px;overflow-wrap:anywhere}.danger-action{border-color:color-mix(in srgb,var(--danger) 55%,var(--line));color:var(--danger)}.danger-action:hover{background:color-mix(in srgb,var(--danger) 10%,var(--surface-2))}
