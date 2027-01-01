@@ -28,12 +28,12 @@ async function loadChat(){const {data,error}=await sb.from('chat_messages').sele
 function renderAdminMembers(){
  const box=$('memberList');if(!box)return;box.replaceChildren();
  const term=($('adminMemberSearch')?.value||'').trim().toLowerCase();
- const matches=adminMembers.filter(m=>!term||[m.username,m.verification_code,m.id].some(v=>String(v||'').toLowerCase().includes(term)));
+ const matches=adminMembers.filter(m=>!term||[m.username,m.member_code,m.verification_code,m.id].some(v=>String(v||'').toLowerCase().includes(term)));
  say('adminMemberShown',matches.length+' shown');
  if(!matches.length){box.textContent=term?'No users match that search.':'No members found.';return;}
  for(const m of matches){
   const row=document.createElement('div');row.className='plan admin-member-row';
-  const info=document.createElement('span');info.className='admin-member-info';info.textContent=m.username+' · Unique ID: '+m.id+' · Verification ID: '+(m.verification_code||'—')+' · '+(onlineUserIds.has(m.id)?'ONLINE':'Offline')+' · '+(m.is_banned?'BANNED':'Active')+' · Access: '+accessRemaining(m.subscription_until)+' · ৳'+Number(m.lifetime_paid_total).toFixed(0);
+  const info=document.createElement('span');info.className='admin-member-info';info.textContent=m.username+' · Unique ID: '+(m.member_code||'—')+' · Verification ID: '+(m.verification_code||'—')+' · '+(onlineUserIds.has(m.id)?'ONLINE':'Offline')+' · '+(m.is_banned?'BANNED':'Active')+' · Access: '+accessRemaining(m.subscription_until)+' · ৳'+Number(m.lifetime_paid_total).toFixed(0);
   const isOwner=m.id==='ab05a1cf-c280-4d67-a57d-88d529c18ee8';
   if(isOwner){const protectedLabel=document.createElement('span');protectedLabel.className='muted';protectedLabel.textContent='Owner · Protected';row.append(info,protectedLabel);}
   else{
@@ -45,7 +45,7 @@ function renderAdminMembers(){
  }
 }
 async function loadMembers(){
- const {data,error}=await sb.from('profiles').select('id,username,verification_code,is_banned,subscription_until,lifetime_paid_total').order('created_at',{ascending:false}).limit(1000);
+ const {data,error}=await sb.from('profiles').select('id,username,member_code,verification_code,is_banned,subscription_until,lifetime_paid_total').order('created_at',{ascending:false}).limit(1000);
  const box=$('memberList');if(error){box.textContent=error.message;return;}
  adminMembers=data||[];say('adminMemberCount',adminMembers.length);say('adminBannedCount',adminMembers.filter(x=>x.is_banned).length);
  const search=$('adminMemberSearch');if(search&&!search.dataset.bound){search.addEventListener('input',renderAdminMembers);search.dataset.bound='1';}
@@ -58,7 +58,7 @@ function downloadInvoice(p,member){
  try{
   const doc=new JsPDF({unit:'mm',format:'a4'}),pageHeight=doc.internal.pageSize.getHeight(),pageWidth=doc.internal.pageSize.getWidth();
   const username=member?.username||p.username||'Member',phone=member?.phone_e164||p.phone_e164||'Not provided';
-  const uniqueId=member?.id||p.user_id||'Not available';
+  const uniqueId=member?.member_code||p.member_code||'Not available';
   const durationValue=Number(p.plan_duration_value)||0,durationUnit=String(p.plan_duration_unit||'').toLowerCase();
   const durationHours=durationValue*({hour:1,day:24,week:168,month:720,year:8760}[durationUnit]||0);
   const totalDuration=durationValue>0&&durationHours>0?[
@@ -143,7 +143,7 @@ function clearAnnouncementForm(){['announcementHeadline','announcementMessage','
 async function loadAdminPaymentHistory(){
  const {data,error}=await sb.from('payment_requests').select('id,user_id,tracking_id,plan_code,plan_name,plan_duration_value,plan_duration_unit,plan_season_name,amount_bdt,status,payment_method,transaction_id,sender_number,crypto_sender_account,created_at,reviewed_at,original_amount_bdt,discount_amount_bdt,discount_coupon_code').order('created_at',{ascending:false}).limit(500);
  const box=$('adminPaymentHistory');box.replaceChildren();if(error){box.textContent=error.message;return;}
- const ids=[...new Set((data||[]).map(p=>p.user_id))];const {data:profiles}=ids.length?await sb.from('profiles').select('id,username,phone_e164').in('id',ids):{data:[]};const map=new Map((profiles||[]).map(x=>[x.id,x]));
+ const ids=[...new Set((data||[]).map(p=>p.user_id))];const {data:profiles}=ids.length?await sb.from('profiles').select('id,username,member_code,phone_e164').in('id',ids):{data:[]};const map=new Map((profiles||[]).map(x=>[x.id,x]));
  if(!data?.length){box.textContent='No payment history.';return;}
  data.forEach(p=>{const profileRow=map.get(p.user_id)||{};const row=document.createElement('div');row.className='admin-payment-row';const meta=document.createElement('div');meta.className='payment-meta';const title=document.createElement('strong');title.textContent=(profileRow.username||'Unknown')+' · '+p.tracking_id+' · '+p.status.toUpperCase();const detail=document.createElement('small');detail.textContent='৳'+p.amount_bdt+' · '+(p.plan_name||p.plan_code)+' · '+formatPlanDuration(p.plan_duration_value,p.plan_duration_unit)+(p.plan_season_name?' · '+p.plan_season_name:'')+' · '+String(p.payment_method).toUpperCase()+(p.crypto_sender_account?' · From: '+p.crypto_sender_account:'')+' · '+(profileRow.phone_e164||'No phone')+' · '+(p.transaction_id||'—')+(p.discount_coupon_code?' · Coupon '+p.discount_coupon_code+' · Discount ৳'+(p.discount_amount_bdt||0):'')+' · '+new Date(p.created_at).toLocaleString();meta.append(title,detail);row.append(meta);if(p.status==='approved'){const b=document.createElement('button');b.className='account-action';b.textContent='Invoice PDF';b.onclick=()=>downloadInvoice({...p,username:profileRow.username,phone_e164:profileRow.phone_e164},profileRow);row.append(b);}box.append(row);});
 }
