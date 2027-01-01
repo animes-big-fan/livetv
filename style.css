@@ -112,3 +112,15 @@ a{color:var(--accent-2)}
 @media(max-width:1000px){.watch-layout{grid-template-columns:minmax(0,1fr) 300px;gap:14px}.recommendations .card{grid-template-columns:96px minmax(0,1fr)}.recommendations .logo{width:96px}}
 @media(max-width:760px){.watch-layout{grid-template-columns:1fr}.recommendations{position:static;max-height:none;overflow:visible}.recommendations .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.recommendations .card{display:block;padding:8px}.recommendations .logo{width:100%;margin-bottom:7px}.recommendations .cardname,.recommendations .cardmeta{display:block;white-space:nowrap}.recommendations .sectionhead{margin-top:2px}}
 @media(max-width:480px){.recommendations .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.recommendations .card{padding:6px}.recommendations .cardname{font-size:11px}.recommendations .cardmeta{font-size:10px}}
+
+/* Refined motion and responsive admin dashboard */
+.card,.account-card,.admin-stat,.browse-menu{animation:rb-fade-up .28s ease both}
+@keyframes rb-fade-up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+button,.card{transition:transform .16s ease,border-color .16s ease,background .16s ease,box-shadow .16s ease}
+button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
+.admin-finance{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin:12px 0}
+.admin-finance h3{grid-column:1/-1;margin:8px 0 0;font-size:14px}
+.admin-finance .admin-list{min-width:0;max-height:230px;overflow:auto}
+.revenue-stat{border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+@media(max-width:760px){.admin-finance{grid-template-columns:1fr}.admin-finance h3{grid-column:auto}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-head{align-items:flex-start}.admin-head>div{min-width:0}.watch-layout,.account-area{min-width:0}}
+@media(prefers-reduced-motion:reduce){.card,.account-card,.admin-stat,.browse-menu{animation:none!important}}
