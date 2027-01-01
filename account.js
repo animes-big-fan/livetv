@@ -52,12 +52,10 @@ async function loadPublicPlans(){
 }
 async function updatePaymentPreview(){
  const code=$('payPlan').value;if(!code)return;
- const {data:plan}=await sb.from('membership_plans').select('price_bdt').eq('plan_code',code).maybeSingle();
- if(!plan){say('paymentPricePreview','Plan unavailable.');return;}
- let price=Number(plan.price_bdt),discount=0;const codeInput=$('discountCouponInput').value.trim();
- if(codeInput){const {data:coupon}=await sb.from('discount_coupons').select('discount_percent,is_active,uses_count,max_uses,expires_at').eq('coupon_code',codeInput.toUpperCase()).maybeSingle();
- if(coupon&&coupon.is_active&&coupon.uses_count<coupon.max_uses&&(!coupon.expires_at||new Date(coupon.expires_at)>new Date()))discount=Math.floor(price*coupon.discount_percent/100);}
- say('paymentPricePreview','Plan price: ৳'+price.toLocaleString('en-BD')+' · Discount: ৳'+discount.toLocaleString('en-BD')+' · Pay: ৳'+Math.max(1,price-discount).toLocaleString('en-BD')+' (discount confirmed when submitted)');
+ const {data,error}=await sb.rpc('preview_live_tv_discount',{p_plan_code:code,p_coupon_code:$('discountCouponInput').value.trim()||null});
+ if(error||!data?.length){say('paymentPricePreview',error?.message||'Plan unavailable.');return;}
+ const p=data[0];
+ say('paymentPricePreview','Plan price: ৳'+Number(p.original_amount).toLocaleString('en-BD')+' · Discount: ৳'+Number(p.discount_amount).toLocaleString('en-BD')+(p.discount_percent?' ('+p.discount_percent+'%)':'')+' · Pay: ৳'+Number(p.final_amount).toLocaleString('en-BD'));
 }
 async function loadAdminPlans(){
  const {data,error}=await sb.from('membership_plans').select('*').order('sort_order');
