@@ -185,3 +185,16 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 .payment-detail-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px;font-size:11px;overflow-wrap:anywhere}
 @media(max-width:560px){.payment-detail-body{grid-template-columns:1fr}.announcement-ticker-track{animation-duration:27s}}
 @media(prefers-reduced-motion:reduce){.announcement-ticker-track{animation:none;padding-left:12px;flex-wrap:wrap;width:auto}}
+
+/* Official admin chat messages */
+.chat-line{padding:9px 10px;margin:6px 0;border:1px solid var(--line);border-radius:9px;background:var(--surface)}
+.chat-line-head{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+.chat-line-head b{color:var(--accent-2);font-size:12px}
+.chat-message-body{font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-line-admin{border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));box-shadow:inset 3px 0 0 var(--accent)}
+.chat-line-admin .chat-line-head b{color:var(--text);font-weight:800}
+.chat-admin-badge{display:inline-flex;align-items:center;padding:3px 7px;border-radius:5px;background:var(--accent);color:#fff;font-size:9px;font-weight:900;letter-spacing:.8px}
+.chat-admin-note{margin:4px 0 8px;font-size:11px}
+.chat-admin-note strong{color:var(--accent-2)}
+.chat-admin-actions{display:flex;justify-content:flex-end;margin-top:6px}
+.chat-admin-actions .account-action{font-size:10px;padding:5px 8px}
