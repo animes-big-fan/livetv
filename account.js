@@ -31,9 +31,9 @@ function downloadInvoice(p,member){
 }
 async function trackPaymentById(id,target){
  if(!user){openAuth();say(target,'Login first to securely track your payment.');return;}
- const {data,error}=await sb.from('payment_requests').select('tracking_id,status,amount_bdt,plan_code,payment_method,created_at,reviewed_at').eq('tracking_id',id.trim().toUpperCase()).eq('user_id',user.id).maybeSingle();
+ const {data,error}=await sb.from('payment_requests').select('tracking_id,status,amount_bdt,plan_code,plan_name,payment_method,created_at,reviewed_at').eq('tracking_id',id.trim().toUpperCase()).eq('user_id',user.id).maybeSingle();
  if(error||!data){say(target,'No payment found for this Tracking ID on your account.');return;}
- say(target,data.tracking_id+' · '+data.status.toUpperCase()+' · ৳'+data.amount_bdt+' · '+data.plan_code+' · '+String(data.payment_method).toUpperCase()+(data.reviewed_at?' · Reviewed '+new Date(data.reviewed_at).toLocaleString():''));
+ say(target,data.tracking_id+' · '+data.status.toUpperCase()+' · ৳'+data.amount_bdt+' · '+(data.plan_name||data.plan_code)+' · '+String(data.payment_method).toUpperCase()+(data.reviewed_at?' · Reviewed '+new Date(data.reviewed_at).toLocaleString():''));
 }
 async function loadAdminPaymentHistory(){
  const {data,error}=await sb.from('payment_requests').select('id,user_id,tracking_id,plan_code,plan_name,amount_bdt,status,payment_method,transaction_id,sender_number,created_at,reviewed_at,original_amount_bdt,discount_amount_bdt').order('created_at',{ascending:false}).limit(500);
