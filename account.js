@@ -42,13 +42,41 @@ async function loadMembers(){
 }
 function loadPaymentAttempts(){say('paymentAttemptsInfo','Payment submissions are limited to 3 every 24 hours. The limit is enforced securely by the server.');}
 function downloadInvoice(p,member){
- if(!window.jspdf?.jsPDF){alert('PDF library is unavailable. Reload the page and try again.');return;}
- const doc=new window.jspdf.jsPDF();const username=member?.username||p.username||'Member';const phone=member?.phone_e164||p.phone_e164||'Not provided';
- doc.setFontSize(20);doc.text('RB-ByTE Tv',18,22);doc.setFontSize(15);doc.text('PAYMENT INVOICE',18,34);doc.setFontSize(10);
- const lines=[['Tracking ID',p.tracking_id||'—'],['Username',username],['Phone number',phone],['Plan',p.plan_name||p.plan_code||'—'],['Duration',p.plan_duration_value?formatPlanDuration(p.plan_duration_value,p.plan_duration_unit):'—'],['Season',p.plan_season_name||'—'],['Payment method',String(p.payment_method||'').toUpperCase()],['Transaction ID / Hash',p.transaction_id||'—'],['Sender number',p.sender_number||'N/A (crypto)'],['Crypto sending account',p.crypto_sender_account||'N/A'],['Original amount','BDT '+(p.original_amount_bdt??p.amount_bdt)],['Discount','BDT '+(p.discount_amount_bdt||0)],['Coupon',p.discount_coupon_code||'—'],['Amount paid','BDT '+p.amount_bdt],['Status',String(p.status||'approved').toUpperCase()],['Payment date',new Date(p.created_at).toLocaleString()],['Approved date',p.reviewed_at?new Date(p.reviewed_at).toLocaleString():'—']];
- let y=48;for(const [k,v] of lines){doc.setFont(undefined,'bold');doc.text(k,18,y);doc.setFont(undefined,'normal');const wrapped=doc.splitTextToSize(String(v),110);doc.text(wrapped,78,y);y+=Math.max(8,wrapped.length*5)+2;}
- doc.setFontSize(9);doc.text('This invoice confirms the membership payment recorded by RB-ByTE Tv.',18,y+12);
- doc.save('RB-ByTE-Invoice-'+(p.tracking_id||'payment')+'.pdf');
+ const JsPDF=window.jspdf?.jsPDF;
+ if(typeof JsPDF!=='function'){alert('PDF library is unavailable. Check your internet connection, reload the page and try again.');return;}
+ try{
+  const doc=new JsPDF({unit:'mm',format:'a4'}),pageHeight=doc.internal.pageSize.getHeight(),pageWidth=doc.internal.pageSize.getWidth();
+  const username=member?.username||p.username||'Member',phone=member?.phone_e164||p.phone_e164||'Not provided';
+  const left=18,valueX=78,right=18,valueWidth=pageWidth-valueX-right;let y=48;
+  const safeDate=value=>{if(!value)return '—';const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString();};
+  doc.setFont('helvetica','bold');doc.setFontSize(20);doc.text('RB-ByTE Tv',left,22);
+  doc.setFontSize(15);doc.text('PAYMENT INVOICE',left,34);doc.setFontSize(9);doc.setFont('helvetica','normal');
+  const lines=[
+   ['Tracking ID',p.tracking_id||'—'],['Username',username],['Phone number',phone],
+   ['Plan',p.plan_name||p.plan_code||'—'],
+   ['Duration',p.plan_duration_value?formatPlanDuration(p.plan_duration_value,p.plan_duration_unit):'—'],
+   ['Season',p.plan_season_name||'—'],['Payment method',String(p.payment_method||'').toUpperCase()],
+   ['Transaction ID / Hash',p.transaction_id||'—'],['Sender number',p.sender_number||'N/A (crypto)'],
+   ['Crypto sending account',p.crypto_sender_account||'N/A'],
+   ['Original amount','BDT '+(p.original_amount_bdt??p.amount_bdt??'—')],
+   ['Discount','BDT '+(p.discount_amount_bdt??0)],['Coupon',p.discount_coupon_code||'—'],
+   ['Amount paid','BDT '+(p.amount_bdt??'—')],['Status',String(p.status||'approved').toUpperCase()],
+   ['Payment date',safeDate(p.created_at)],['Approved date',safeDate(p.reviewed_at)]
+  ];
+  for(const [label,value] of lines){
+   const labelLines=doc.splitTextToSize(String(label),52),valueLines=doc.splitTextToSize(String(value??'—'),valueWidth);
+   const rowHeight=Math.max(labelLines.length,valueLines.length)*5+4;
+   if(y+rowHeight>pageHeight-24){doc.addPage();y=20;doc.setFontSize(9);}
+   doc.setFont('helvetica','bold');doc.text(labelLines,left,y);
+   doc.setFont('helvetica','normal');doc.text(valueLines,valueX,y);
+   y+=rowHeight;
+  }
+  if(y+18>pageHeight-10){doc.addPage();y=20;}
+  doc.setFontSize(8);doc.setFont('helvetica','normal');
+  doc.text('This invoice confirms the membership payment recorded by RB-ByTE Tv.',left,y+8);
+  const tracking=String(p.tracking_id||'payment').replace(/[^A-Za-z0-9_-]/g,'-').slice(0,60);
+  doc.save('RB-ByTE-Invoice-'+tracking+'.pdf');
+ }catch(error){console.error('Invoice PDF generation failed:',error);alert('PDF generation failed: '+(error?.message||'Unknown error'));}
 }
 async function trackPaymentById(id,target){
  if(!user){openAuth();say(target,'Login first to securely track your payment.');return;}
@@ -172,7 +200,7 @@ $('refreshAdmin').onclick=()=>refreshAdmin().catch(e=>say('adminStatus',e.messag
 $('myPaymentsToggle').onclick=async()=>{const panel=$('myPaymentsPanel');panel.classList.toggle('hidden');if(!panel.classList.contains('hidden'))await loadMyPaymentHistory();};
 $('saveAnnouncement').onclick=async()=>{const headline=$('announcementHeadline').value.trim(),message=$('announcementMessage').value.trim(),type=$('announcementType').value,coupon=$('announcementCoupon').value.trim(),editId=$('saveAnnouncement').dataset.editId;if(headline.length<3){say('adminStatus','Headline must contain at least 3 characters.');return;}const payload={headline,message,announcement_type:type,coupon_code:coupon||null,updated_at:new Date().toISOString()};const query=editId?sb.from('site_announcements').update(payload).eq('id',editId):sb.from('site_announcements').insert(payload);const {error}=await query;say('adminStatus',error?.message||'Announcement published.');if(!error){clearAnnouncementForm();await loadAdminAnnouncements();await loadPublicAnnouncements();}};
 $('clearAnnouncement').onclick=clearAnnouncementForm;
-$('savePlan').onclick=async()=>{const code=editingPlanCode||('plan-'+crypto.randomUUID()),name=$('planNameInput').value.trim(),season=$('planSeasonInput').value.trim(),value=Number($('planDurationValueInput').value),unit=$('planDurationUnitInput').value,price=Number($('planPriceInput').value);if(name.length<2||name.length>50||!Number.isSafeInteger(value)||value<1||value>1000000||!['hour','day','week','month','year'].includes(unit)||!Number.isSafeInteger(price)||price<1||price>1000000){say('adminStatus','Enter a valid plan name, duration amount, unit and price.');return;}const {error}=await sb.from('membership_plans').upsert({plan_code:code,plan_name:name,season_name:season||null,duration_value:value,duration_unit:unit,duration_months:unit==='month'?value:null,price_bdt:price,is_active:true,updated_at:new Date().toISOString()});say('adminStatus',error?.message||'Plan saved.');if(!error){await clearPlanForm();await loadAdminPlans();await loadPublicPlans();}};$('clearPlanForm').onclick=clearPlanForm;
+$('savePlan').onclick=async()=>{const button=$('savePlan');if(button.disabled)return;button.disabled=true;try{const code=editingPlanCode||('plan-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)),name=$('planNameInput').value.trim(),season=$('planSeasonInput').value.trim(),value=Number($('planDurationValueInput').value),unit=$('planDurationUnitInput').value,price=Number($('planPriceInput').value);if(name.length<2||name.length>50||!Number.isSafeInteger(value)||value<1||value>1000000||!['hour','day','week','month','year'].includes(unit)||!Number.isSafeInteger(price)||price<1||price>1000000){say('adminStatus','Enter a valid plan name, duration amount, unit and price.');return;}const {data,error}=await sb.from('membership_plans').upsert({plan_code:code,plan_name:name,season_name:season||null,duration_value:value,duration_unit:unit,duration_months:unit==='month'?value:null,price_bdt:price,is_active:true,updated_at:new Date().toISOString()},{onConflict:'plan_code'}).select('plan_code').single();if(error)throw error;say('adminStatus','Plan saved successfully: '+data.plan_code);await clearPlanForm();await loadAdminPlans();await loadPublicPlans();}catch(error){say('adminStatus','Plan save failed: '+(error?.message||'Unknown error'));}finally{button.disabled=false;}};$('clearPlanForm').onclick=clearPlanForm;
 $('generateDiscountCoupon').onclick=async()=>{const percent=Number($('discountPercentInput').value),uses=Number($('discountUsesInput').value||1),date=$('discountExpiryInput').value; if(!Number.isInteger(percent)||percent<1||percent>90||!Number.isInteger(uses)||uses<1){say('adminStatus','Discount must be 1–90% and uses must be at least 1.');return;}const expiry=date?new Date(date).toISOString():null;const {data,error}=await sb.rpc('create_live_tv_discount_coupon',{p_discount_percent:percent,p_max_uses:uses,p_expires_at:expiry});say('adminStatus',error?error.message:'Generated coupon: '+data+' · Uses: '+uses+' · Expiry: '+(expiry?new Date(expiry).toLocaleString():'No expiry'));if(!error){$('discountPercentInput').value='';$('discountUsesInput').value='1';$('discountExpiryInput').value='';await loadDiscountCoupons();}};
 $('payPlan').addEventListener('change',()=>{document.querySelectorAll('.plan-choice').forEach(x=>x.classList.toggle('selected',x.dataset.code===$('payPlan').value));updatePaymentPreview();});
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener('change',()=>{const eth=r.value==='ethereum'&&r.checked;$('cryptoPaymentDetails').classList.toggle('hidden',!eth);$('mobilePaymentDetails').classList.toggle('hidden',eth);$('senderNumber').classList.toggle('hidden',eth);$('cryptoSenderAccount').classList.toggle('hidden',!eth);$('trxId').placeholder=eth?'Ethereum transaction hash (0x...)':'Transaction ID';}));
