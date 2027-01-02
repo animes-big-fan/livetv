@@ -812,3 +812,16 @@ body::before{
  .grid{content-visibility:auto;contain-intrinsic-size:900px}
  .recommendations .grid{content-visibility:auto;contain-intrinsic-size:500px}
 }
+
+
+/* Four additional themes. Every selectable theme has a guaranteed CSS-only full-page backdrop. */
+:root[data-theme="aurora"]{color-scheme:dark;--bg:#071827;--surface:#10283b;--surface-2:#19384b;--line:#31566a;--text:#edfbff;--muted:#b7d1db;--accent:#58d6c1;--accent-2:#a2f0dc;--danger:#ff8f9b}
+:root[data-theme="aurora"] body::before{background:radial-gradient(ellipse at 18% 18%,#35b99b88 0,transparent 32%),radial-gradient(ellipse at 65% 8%,#5278d477 0,transparent 34%),radial-gradient(ellipse at 85% 55%,#8b55b855 0,transparent 35%),radial-gradient(2px 2px at 18% 42%,#d9fff5 50%,transparent 100%),radial-gradient(2px 2px at 78% 24%,#d9fff5 50%,transparent 100%),linear-gradient(145deg,#061321,#102b46 60%,#071827)}
+:root[data-theme="rose"]{color-scheme:dark;--bg:#24131d;--surface:#38202d;--surface-2:#4a2b3a;--line:#70485b;--text:#fff1f5;--muted:#dfbdcb;--accent:#e68aab;--accent-2:#ffc1d4;--danger:#ff9292}
+:root[data-theme="rose"] body::before{background:radial-gradient(circle at 14% 18%,#e68aab55 0 5px,transparent 6px),radial-gradient(circle at 22% 24%,#ffc1d455 0 3px,transparent 4px),radial-gradient(circle at 82% 20%,#e68aab44 0 7px,transparent 8px),radial-gradient(ellipse at 15% 10%,#7c3c5a 0,transparent 38%),radial-gradient(ellipse at 88% 84%,#61354e 0,transparent 40%),linear-gradient(145deg,#21121b,#512b3b 58%,#24131d)}
+:root[data-theme="arctic"]{color-scheme:light;--bg:#eaf5ff;--surface:#fff;--surface-2:#e3f0fa;--line:#c5ddeb;--text:#20384b;--muted:#5d778a;--accent:#398eb5;--accent-2:#76c6df;--danger:#c75d6b}
+:root[data-theme="arctic"] body::before{background:radial-gradient(ellipse at 12% 12%,#fff 0,transparent 34%),radial-gradient(ellipse at 88% 72%,#b8e1f4 0,transparent 38%),radial-gradient(2px 2px at 22% 26%,#fff 50%,transparent 100%),radial-gradient(3px 3px at 76% 38%,#fff 50%,transparent 100%),linear-gradient(145deg,#eaf5ff,#cfe8f5 58%,#f6fbff)}
+:root[data-theme="golden"]{color-scheme:dark;--bg:#241b10;--surface:#382a18;--surface-2:#4b3921;--line:#79603a;--text:#fff5df;--muted:#dfc9a2;--accent:#d7a64d;--accent-2:#f4d58c;--danger:#ee8e76}
+:root[data-theme="golden"] body::before{background:radial-gradient(circle at 78% 24%,#f6d68b88 0 7%,transparent 7.5%),radial-gradient(ellipse at 78% 25%,#d99b3d55 0,transparent 30%),radial-gradient(ellipse at 12% 85%,#89552d66 0,transparent 40%),linear-gradient(145deg,#21170d,#49351b 58%,#21170d)}
+:root[data-theme="aurora"] .top,:root[data-theme="rose"] .top,:root[data-theme="arctic"] .top,:root[data-theme="golden"] .top{background:color-mix(in srgb,var(--surface) 94%,transparent)}
+:root[data-theme="aurora"] .account-card,:root[data-theme="rose"] .account-card,:root[data-theme="arctic"] .account-card,:root[data-theme="golden"] .account-card{background:color-mix(in srgb,var(--surface) 96%,transparent)}
