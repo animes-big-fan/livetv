@@ -283,3 +283,5 @@ button,.account-action,.account-btn,.theme-toggle,.browse-toggle{min-height:40px
 .offer-modal h3{margin:4px 0 12px}
 .footer{display:flex;justify-content:center;align-items:center;gap:6px;flex-wrap:wrap}
 @media(max-width:760px){.faq-trigger{padding:8px 10px}.browse-menu{max-width:88vw}}
+
+.favorite-toggle{margin-top:8px;border:1px solid var(--line);border-radius:9px;padding:6px 10px;background:var(--panel);color:var(--text);font:inherit;font-size:12px;cursor:pointer}.favorite-toggle[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
