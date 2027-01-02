@@ -125,7 +125,7 @@ $('recordStart')?.addEventListener('click',startRecording);$('recordStop')?.addE
 /* Sakura theme falling petals */
 (function setupSakuraPetals(){
  const layer=document.createElement('div');layer.className='sakura-petal-layer';layer.setAttribute('aria-hidden','true');
- for(let i=0;i<10;i++){const p=document.createElement('span');p.className='sakura-petal';p.textContent=['🌸','✿','❀'][i%3];
+ for(let i=0;i<22;i++){const p=document.createElement('span');p.className='sakura-petal';p.textContent=['🌸','✿','❀'][i%3];
  p.style.setProperty('--petal-left',(2+(i*29)%96)+'%');p.style.setProperty('--petal-size',(12+(i%4)*4)+'px');
  p.style.setProperty('--petal-duration',(14+(i%8)*2)+'s');p.style.setProperty('--petal-delay',(-((i*5)%23))+'s');
  p.style.setProperty('--petal-drift',((i%2?1:-1)*(22+(i%6)*11))+'px');layer.appendChild(p);}
