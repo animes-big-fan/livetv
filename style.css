@@ -420,214 +420,101 @@ body{
 @media(max-width:520px){.recording-toolbar{gap:7px;padding:10px}.record-btn{font-size:11px;padding:8px 10px}.recording-status{flex-basis:100%}}
 
 
-/* RB-ByTE earth-and-sage brand palette */
-:root,:root[data-theme="light"]{
+
+/* RB-ByTE TV: four persistent colour themes */
+:root{
  color-scheme:dark;
- --bg:#654D3E;
- --surface:#8D9059;
- --surface-2:#C5C598;
- --line:#C5C598;
- --text:#F5EECD;
- --muted:#C5C598;
- --accent:#8D9059;
- --accent-2:#F5EECD;
- --danger:#F5EECD;
- --radius:18px
+ --bg:#2C2C2C;--surface:#853953;--surface-2:#612D53;--line:#A66A83;
+ --text:#F3F4F4;--muted:#D7C8CE;--accent:#612D53;--accent-2:#F3F4F4;
+ --danger:#F3F4F4;--radius:18px;
+}
+:root[data-theme="white"]{
+ color-scheme:light;
+ --bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#F7F8FA;--line:#E5E7EB;
+ --text:#20242B;--muted:#687080;--accent:#52647A;--accent-2:#34465B;
+ --danger:#C43D4D;
+}
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#2C2C2C;--surface:#853953;--surface-2:#612D53;--line:#A66A83;
+ --text:#F3F4F4;--muted:#D7C8CE;--accent:#612D53;--accent-2:#F3F4F4;
+ --danger:#F3F4F4;
+}
+:root[data-theme="forest"]{
+ color-scheme:light;
+ --bg:#E4EEEA;--surface:#A9CDB8;--surface-2:#D2E3DA;--line:#82B19B;
+ --text:#123B36;--muted:#315F55;--accent:#3E8E7E;--accent-2:#123B36;
+ --danger:#A33D42;
+}
+:root[data-theme="warm"]{
+ color-scheme:light;
+ --bg:#EBE2CC;--surface:#DED6C1;--surface-2:#F1EBDD;--line:#B7B09E;
+ --text:#40392F;--muted:#665E50;--accent:#8A7658;--accent-2:#514535;
+ --danger:#A33D42;
 }
 body{
- background:linear-gradient(145deg,#654D3E 0%,#705844 48%,#654D3E 100%);
- color:#F5EECD
+ background:var(--bg);color:var(--text);
+ background-image:radial-gradient(ellipse at 12% -8%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 34rem);
 }
 .top,.account-card,.browse-menu,.modal,.mobile-dock{
- background-color:#8D9059;
- border-color:#C5C598;
- color:#F5EECD
+ background:var(--surface);border-color:var(--line);color:var(--text)
 }
-.top{background:rgba(101,77,62,.96);border-bottom-color:#C5C598}
-.brand,.brand span,.brand b,.account-card h2,.sectionhead h2,.channel-now,
-.empty-player h2,.chat-line-admin .chat-line-head b{color:#F5EECD}
-.brand b{color:#C5C598}
+.top{background:color-mix(in srgb,var(--surface) 96%,transparent);border-bottom-color:var(--line)}
+.brand,.brand span,.brand b,.account-card h2,.sectionhead h2,.channel-now,.empty-player h2{color:var(--text)}
+.brand b{color:var(--accent-2)}
 .browse-toggle,.theme-toggle,.account-btn,.account-action,.record-btn,
 .search input,.account-input,.chat-log,.plan,.payment-method,
 .payment-instructions,.my-payments-panel,.profile-purchase-panel,
-.plan-choice,.admin-stat,.admin-payment-row,.mobile-dock button{
- background:#C5C598;
- border-color:#8D9059;
- color:#654D3E
+.plan-choice,.admin-stat,.admin-payment-row,.mobile-dock button,.theme-select{
+ background:var(--surface-2);border-color:var(--line);color:var(--text)
 }
-.search input::placeholder,.account-input::placeholder{color:#654D3E;opacity:.75}
-.search input:focus,.account-input:focus{border-color:#F5EECD;box-shadow:0 0 0 3px #F5EECD55}
-.nav{color:#F5EECD}
+.theme-picker{display:flex;align-items:center;gap:6px;min-width:0}
+.theme-picker-label{font-size:11px;font-weight:700;color:var(--muted)}
+.theme-select{min-height:39px;max-width:142px;padding:7px 27px 7px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.theme-select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.search input::placeholder,.account-input::placeholder{color:var(--muted);opacity:1}
+.search input:focus,.account-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+.nav{color:var(--text)}
 .nav:hover,.nav.active,.mobile-dock button.dock-active{
- background:#C5C598;color:#654D3E;box-shadow:inset 3px 0 #654D3E
+ background:var(--surface-2);color:var(--text);box-shadow:inset 3px 0 var(--accent)
 }
 .card,.recommendations .card,.empty{
- background:#8D9059;border-color:#C5C598;color:#F5EECD
+ background:var(--surface);border-color:var(--line);color:var(--text)
 }
-.card:hover,.card:focus-visible{background:#C5C598;border-color:#F5EECD}
-.card:hover .cardname,.card:focus-visible .cardname{color:#654D3E}
-.cardname,.cardmeta,.count,.status,.muted,.account-card p,.recording-status{color:#F5EECD}
-.logo,.recommendations .logo{background:#654D3E}
-.logo .fallback{color:#F5EECD}
-.playerbox{background:#654D3E;border-color:#C5C598}
-.video-wrap,.watch-main .video-wrap{background:radial-gradient(ellipse at center,#8D9059 0%,#654D3E 72%)}
-.playerbar{background:#8D9059;color:#F5EECD;border-color:#C5C598}
-.channel-sub{color:#F5EECD}
-.livepill{color:#F5EECD;border-color:#F5EECD;background:#654D3E}
+.card:hover,.card:focus-visible{background:var(--surface-2);border-color:var(--accent)}
+.card:hover .cardname,.card:focus-visible .cardname{color:var(--text)}
+.cardname,.cardmeta,.count,.status,.muted,.account-card p,.recording-status{color:var(--muted)}
+.logo,.recommendations .logo{background:var(--bg)}
+.logo .fallback{color:var(--text)}
+.playerbox{background:var(--bg);border-color:var(--line)}
+.video-wrap,.watch-main .video-wrap{background:radial-gradient(ellipse at center,var(--surface) 0%,var(--bg) 76%)}
+.playerbar{background:var(--surface);color:var(--text);border-color:var(--line)}
+.channel-sub{color:var(--muted)}
+.livepill{color:var(--danger);border-color:var(--line);background:var(--surface-2)}
 .account-action.primary,.account-action.primary:hover{
- background:#654D3E;border-color:#F5EECD;color:#F5EECD;box-shadow:none
+ background:var(--accent);border-color:var(--accent-2);color:var(--text);box-shadow:none
 }
-.favorite-toggle{background:#C5C598;border-color:#8D9059;color:#654D3E}
-.favorite-toggle[aria-pressed=true]{background:#654D3E;border-color:#F5EECD;color:#F5EECD}
-.recording-toolbar{background:#8D9059;border-color:#C5C598}
+.favorite-toggle{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+.favorite-toggle[aria-pressed=true]{background:var(--accent);border-color:var(--accent-2);color:var(--text)}
+.recording-toolbar{background:var(--surface);border-color:var(--line)}
 .record-btn#recordStart:not(:disabled),.stop-record-btn:not(:disabled){
- background:#654D3E;border-color:#F5EECD;color:#F5EECD
+ background:var(--surface-2);border-color:var(--danger);color:var(--danger)
 }
-.footer{color:#F5EECD;border-color:#C5C598}
-.footer a,.faq-content a{color:#F5EECD}
-.announcement-ticker{background:#8D9059;color:#F5EECD;border-color:#C5C598}
-.announcement-item b{background:#654D3E;color:#F5EECD}
-.announcement-item code{border-color:#F5EECD;color:#F5EECD}
-.vip-badge{background:#654D3E;border-color:#F5EECD;color:#F5EECD}
-.modal-backdrop{background:#34271fe8}
-.admin-stat strong,.profile-details strong,.profile-details span{color:#F5EECD}
-.profile-details>div{background:#C5C598;border-color:#8D9059;color:#654D3E}
-.profile-details>div span,.profile-details>div strong{color:#654D3E}
+.footer{color:var(--muted);border-color:var(--line)}
+.footer a,.faq-content a{color:var(--accent-2)}
+.announcement-ticker{background:var(--surface);color:var(--text);border-color:var(--line)}
+.announcement-item b{background:var(--accent);color:var(--text)}
+.announcement-item code{border-color:var(--accent);color:var(--accent-2)}
+.vip-badge{background:var(--surface-2);border-color:var(--line);color:var(--accent-2)}
+.modal-backdrop{background:color-mix(in srgb,var(--bg) 82%,transparent)}
+.admin-stat strong,.profile-details strong,.profile-details span{color:var(--text)}
+.profile-details>div{background:var(--surface-2);border-color:var(--line);color:var(--text)}
+.profile-details>div span,.profile-details>div strong{color:var(--text)}
 .payment-method:has(input:checked),.plan-choice.selected{
- border-color:#F5EECD;box-shadow:0 0 0 2px #F5EECD55
+ border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)
 }
-button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{
- outline-color:#F5EECD
-}
-::selection{background:#F5EECD;color:#654D3E}
+button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{outline-color:var(--accent)}
+::selection{background:var(--accent);color:var(--text)}
+@media(max-width:760px){.theme-picker{gap:4px}.theme-picker-label{display:none}.theme-select{max-width:128px}}
+@media(max-width:390px){.theme-select{max-width:112px;font-size:10px;padding-left:7px;padding-right:20px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-
-
-/* RB-ByTE dark mode: charcoal, berry and soft-white palette */
-:root:not([data-theme="light"]){
- color-scheme:dark;
- --bg:#2C2C2C;
- --surface:#853953;
- --surface-2:#612D53;
- --line:#A66A83;
- --text:#F3F4F4;
- --muted:#D7C8CE;
- --accent:#612D53;
- --accent-2:#F3F4F4;
- --danger:#F3F4F4;
-}
-:root:not([data-theme="light"]) body{
- background:linear-gradient(145deg,#2C2C2C 0%,#352A30 52%,#2C2C2C 100%);
- color:#F3F4F4;
-}
-:root:not([data-theme="light"]) .top,
-:root:not([data-theme="light"]) .account-card,
-:root:not([data-theme="light"]) .browse-menu,
-:root:not([data-theme="light"]) .modal,
-:root:not([data-theme="light"]) .mobile-dock{
- background-color:#853953;
- border-color:#A66A83;
- color:#F3F4F4;
-}
-:root:not([data-theme="light"]) .top{background:rgba(44,44,44,.97);border-bottom-color:#853953}
-:root:not([data-theme="light"]) .brand,
-:root:not([data-theme="light"]) .brand span,
-:root:not([data-theme="light"]) .brand b,
-:root:not([data-theme="light"]) .account-card h2,
-:root:not([data-theme="light"]) .sectionhead h2,
-:root:not([data-theme="light"]) .channel-now,
-:root:not([data-theme="light"]) .empty-player h2{color:#F3F4F4}
-:root:not([data-theme="light"]) .browse-toggle,
-:root:not([data-theme="light"]) .theme-toggle,
-:root:not([data-theme="light"]) .account-btn,
-:root:not([data-theme="light"]) .account-action,
-:root:not([data-theme="light"]) .record-btn,
-:root:not([data-theme="light"]) .search input,
-:root:not([data-theme="light"]) .account-input,
-:root:not([data-theme="light"]) .chat-log,
-:root:not([data-theme="light"]) .plan,
-:root:not([data-theme="light"]) .payment-method,
-:root:not([data-theme="light"]) .payment-instructions,
-:root:not([data-theme="light"]) .my-payments-panel,
-:root:not([data-theme="light"]) .profile-purchase-panel,
-:root:not([data-theme="light"]) .plan-choice,
-:root:not([data-theme="light"]) .admin-stat,
-:root:not([data-theme="light"]) .admin-payment-row,
-:root:not([data-theme="light"]) .mobile-dock button{
- background:#612D53;
- border-color:#A66A83;
- color:#F3F4F4;
-}
-:root:not([data-theme="light"]) .search input::placeholder,
-:root:not([data-theme="light"]) .account-input::placeholder{color:#D7C8CE;opacity:1}
-:root:not([data-theme="light"]) .nav,
-:root:not([data-theme="light"]) .cardname,
-:root:not([data-theme="light"]) .cardmeta,
-:root:not([data-theme="light"]) .count,
-:root:not([data-theme="light"]) .status,
-:root:not([data-theme="light"]) .muted,
-:root:not([data-theme="light"]) .account-card p,
-:root:not([data-theme="light"]) .recording-status,
-:root:not([data-theme="light"]) .channel-sub{color:#F3F4F4}
-:root:not([data-theme="light"]) .nav:hover,
-:root:not([data-theme="light"]) .nav.active,
-:root:not([data-theme="light"]) .mobile-dock button.dock-active{
- background:#612D53;color:#F3F4F4;box-shadow:inset 3px 0 #F3F4F4
-}
-:root:not([data-theme="light"]) .card,
-:root:not([data-theme="light"]) .recommendations .card,
-:root:not([data-theme="light"]) .empty{
- background:#853953;border-color:#A66A83;color:#F3F4F4
-}
-:root:not([data-theme="light"]) .card:hover,
-:root:not([data-theme="light"]) .card:focus-visible{
- background:#612D53;border-color:#F3F4F4
-}
-:root:not([data-theme="light"]) .logo,
-:root:not([data-theme="light"]) .recommendations .logo{background:#2C2C2C}
-:root:not([data-theme="light"]) .logo .fallback{color:#F3F4F4}
-:root:not([data-theme="light"]) .playerbox{background:#2C2C2C;border-color:#853953}
-:root:not([data-theme="light"]) .video-wrap,
-:root:not([data-theme="light"]) .watch-main .video-wrap{
- background:radial-gradient(ellipse at center,#853953 0%,#2C2C2C 72%)
-}
-:root:not([data-theme="light"]) .playerbar,
-:root:not([data-theme="light"]) .recording-toolbar{
- background:#853953;color:#F3F4F4;border-color:#A66A83
-}
-:root:not([data-theme="light"]) .livepill{
- color:#F3F4F4;border-color:#A66A83;background:#612D53
-}
-:root:not([data-theme="light"]) .account-action.primary,
-:root:not([data-theme="light"]) .account-action.primary:hover{
- background:#612D53;border-color:#F3F4F4;color:#F3F4F4;box-shadow:none
-}
-:root:not([data-theme="light"]) .favorite-toggle{
- background:#612D53;border-color:#A66A83;color:#F3F4F4
-}
-:root:not([data-theme="light"]) .favorite-toggle[aria-pressed=true]{
- background:#853953;border-color:#F3F4F4;color:#F3F4F4
-}
-:root:not([data-theme="light"]) .footer,
-:root:not([data-theme="light"]) .footer a,
-:root:not([data-theme="light"]) .faq-content a{color:#F3F4F4;border-color:#853953}
-:root:not([data-theme="light"]) .announcement-ticker{
- background:#853953;color:#F3F4F4;border-color:#A66A83
-}
-:root:not([data-theme="light"]) .announcement-item b{background:#612D53;color:#F3F4F4}
-:root:not([data-theme="light"]) .announcement-item code{border-color:#F3F4F4;color:#F3F4F4}
-:root:not([data-theme="light"]) .vip-badge{background:#612D53;border-color:#A66A83;color:#F3F4F4}
-:root:not([data-theme="light"]) .profile-details>div{
- background:#612D53;border-color:#A66A83;color:#F3F4F4
-}
-:root:not([data-theme="light"]) .profile-details>div span,
-:root:not([data-theme="light"]) .profile-details>div strong{color:#F3F4F4}
-:root:not([data-theme="light"]) .payment-method:has(input:checked),
-:root:not([data-theme="light"]) .plan-choice.selected{
- border-color:#F3F4F4;box-shadow:0 0 0 2px #F3F4F455
-}
-:root:not([data-theme="light"]) button:focus-visible,
-:root:not([data-theme="light"]) input:focus-visible,
-:root:not([data-theme="light"]) select:focus-visible,
-:root:not([data-theme="light"]) .card:focus-visible{outline-color:#F3F4F4}
-:root:not([data-theme="light"]) ::selection{background:#F3F4F4;color:#2C2C2C}
