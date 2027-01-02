@@ -651,3 +651,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 :root[data-theme="dark"] ::selection{
  background:#FFFFFF;color:#000000;
 }
+
+ 
+/* Forest Mist: subtle falling-leaf ambience, enabled only for this theme */
+.forest-leaf-layer{position:fixed;inset:0;z-index:25;overflow:hidden;pointer-events:none;contain:strict}
+.forest-leaf{position:absolute;top:-8vh;left:var(--leaf-left);font-size:var(--leaf-size);opacity:0;filter:drop-shadow(0 2px 3px #123b3625);animation:forest-leaf-fall var(--leaf-duration) linear var(--leaf-delay) infinite}
+@keyframes forest-leaf-fall{
+ 0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}
+ 8%{opacity:.72}
+ 50%{transform:translate3d(var(--leaf-drift),52vh,0) rotate(210deg);opacity:.62}
+ 92%{opacity:.55}
+ 100%{transform:translate3d(calc(var(--leaf-drift) * -0.55),112vh,0) rotate(420deg);opacity:0}
+}
+:root:not([data-theme="forest"]) .forest-leaf-layer{display:none}
+@media(prefers-reduced-motion:reduce){.forest-leaf-layer{display:none!important}}
