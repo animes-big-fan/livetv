@@ -448,7 +448,7 @@ body{
 }
 :root[data-theme="warm"]{
  color-scheme:light;
- --bg:#EBE2CC;--surface:#DED6C1;--surface-2:#F1EBDD;--line:#B7B09E;
+ --bg:#EBE2CC;--surface:#DED6C1;--surface-2:#CFC6B1;--line:#B7B09E;
  --text:#40392F;--muted:#665E50;--accent:#8A7658;--accent-2:#514535;
  --danger:#A33D42;
 }
