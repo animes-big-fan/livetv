@@ -7,7 +7,7 @@ const favorites=new Set(favoriteData);
 function saveFavorites(){storageSet('livetv-favorites',JSON.stringify([...favorites]));}
 window.liveTvApplyFavorites=urls=>{favorites.clear();(urls||[]).forEach(url=>{if(typeof url==='string')favorites.add(url)});saveFavorites();render();};
 window.liveTvOnFavoriteChange=null;
-const allowedThemes=new Set(['white','dark','forest','warm','sakura','japan-night','ocean','lavender','sunset','emerald']);
+const allowedThemes=new Set(['white','dark','forest','warm','sakura','japan-night','ocean','lavender','sunset','emerald','aurora','rose','arctic','golden']);
 const storedTheme=storageGet('rbx-livetv-theme','dark');
 const savedTheme=allowedThemes.has(storedTheme)?storedTheme:'dark';
 function applyTheme(theme,persist=true){
@@ -16,7 +16,7 @@ function applyTheme(theme,persist=true){
  const picker=$('themeSelect');
  if(picker&&picker.value!==next)picker.value=next;
  const meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.content=next==='white'?'#FFFFFF':next==='forest'?'#123B36':next==='warm'?'#EBE2CC':next==='sakura'?'#F8DCE6':next==='japan-night'?'#11172B':next==='ocean'?'#082B3A':next==='lavender'?'#30264A':next==='sunset'?'#4A241F':next==='emerald'?'#12372C':'#2C2C2C';
+ if(meta)meta.content=next==='white'?'#FFFFFF':next==='forest'?'#123B36':next==='warm'?'#EBE2CC':next==='sakura'?'#F8DCE6':next==='japan-night'?'#11172B':next==='ocean'?'#082B3A':next==='lavender'?'#30264A':next==='sunset'?'#4A241F':next==='emerald'?'#12372C':next==='aurora'?'#102B46':next==='rose'?'#512B3B':next==='arctic'?'#EAF5FF':next==='golden'?'#49351B':'#2C2C2C';
  if(persist)storageSet('rbx-livetv-theme',next);
 }
 applyTheme(savedTheme,false);
