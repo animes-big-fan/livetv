@@ -723,3 +723,42 @@ body{background-color:var(--bg);background-attachment:fixed}
 @media(prefers-reduced-motion:reduce){
  :root[data-theme="forest"] body,:root[data-theme="sakura"] body,:root[data-theme="japan-night"] body{background-attachment:scroll}
 }
+
+
+/* Reliable full-viewport theme canvas: remains visible behind all page sections */
+html,body{min-height:100%;background:transparent!important}
+body{position:relative;isolation:isolate}
+body::before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:#080d18;transition:background .25s ease;
+}
+.layout{position:relative;z-index:0;min-height:100vh;background:transparent!important}
+:root[data-theme="white"] body::before{
+ background:radial-gradient(ellipse at 10% 8%,#c7d9ff 0,transparent 36%),radial-gradient(ellipse at 90% 80%,#e4dcff 0,transparent 38%),linear-gradient(135deg,#fbfdff,#eaf0fa 55%,#f8faff);
+}
+:root[data-theme="dark"] body::before{
+ background:radial-gradient(ellipse at 15% 0%,#252525 0,transparent 42%),radial-gradient(ellipse at 88% 80%,#171717 0,transparent 40%),linear-gradient(145deg,#050505,#101010 60%,#000);
+}
+:root[data-theme="forest"] body::before{
+ background:radial-gradient(ellipse at 12% 10%,#416e5a 0,transparent 38%),radial-gradient(ellipse at 88% 85%,#777b48 0,transparent 40%),linear-gradient(145deg,#102a25,#1d4036 55%,#10251f);
+}
+:root[data-theme="warm"] body::before{
+ background:radial-gradient(ellipse at 12% 10%,#d3b98b 0,transparent 38%),radial-gradient(ellipse at 88% 85%,#b8a17c 0,transparent 40%),linear-gradient(145deg,#f6efd9,#e7dcc3 58%,#f8f0dd);
+}
+:root[data-theme="sakura"] body::before{
+ background:radial-gradient(ellipse at 12% 10%,#f3bfd2 0,transparent 38%),radial-gradient(ellipse at 88% 85%,#f0d3e0 0,transparent 40%),radial-gradient(circle at 18% 25%,#d9799d33 0 3px,transparent 4px),radial-gradient(circle at 78% 62%,#d9799d33 0 4px,transparent 5px),linear-gradient(145deg,#fff8fb,#fceaf1 58%,#fffafd);
+}
+:root[data-theme="japan-night"] body::before{
+ background:radial-gradient(2px 2px at 12% 18%,#ffd4d4 50%,transparent 100%),radial-gradient(2px 2px at 78% 32%,#d6e0ff 50%,transparent 100%),radial-gradient(ellipse at 12% 10%,#6b3548 0,transparent 40%),radial-gradient(ellipse at 88% 85%,#253c68 0,transparent 42%),linear-gradient(145deg,#090f20,#17213a 58%,#090f20);
+}
+:root[data-theme="ocean"]{color-scheme:dark;--bg:#071D2B;--surface:#0D2B3B;--surface-2:#153B4D;--line:#28566A;--text:#E8FAFF;--muted:#B4D5DF;--accent:#39B7C8;--accent-2:#8DE5E8;--danger:#FF8C82}
+:root[data-theme="ocean"] body::before{background:radial-gradient(ellipse at 15% 12%,#1b8490 0,transparent 40%),radial-gradient(ellipse at 85% 82%,#17527a 0,transparent 42%),linear-gradient(145deg,#061824,#0b3446 58%,#061824)}
+:root[data-theme="lavender"]{color-scheme:dark;--bg:#171329;--surface:#211B39;--surface-2:#30264A;--line:#51436E;--text:#F5F0FF;--muted:#C9BDE0;--accent:#A78BFA;--accent-2:#D7C6FF;--danger:#F28AAE}
+:root[data-theme="lavender"] body::before{background:radial-gradient(ellipse at 12% 12%,#7355a0 0,transparent 40%),radial-gradient(ellipse at 90% 85%,#503e79 0,transparent 42%),linear-gradient(145deg,#171329,#29213f 58%,#171329)}
+:root[data-theme="sunset"]{color-scheme:dark;--bg:#241512;--surface:#38221F;--surface-2:#4A2B25;--line:#70443A;--text:#FFF3E8;--muted:#E0BFB0;--accent:#E47B50;--accent-2:#FFC18E;--danger:#FF9B85}
+:root[data-theme="sunset"] body::before{background:radial-gradient(ellipse at 15% 12%,#b84f36 0,transparent 42%),radial-gradient(ellipse at 88% 82%,#8c4a35 0,transparent 42%),linear-gradient(145deg,#241512,#4a2923 58%,#211411)}
+:root[data-theme="emerald"]{color-scheme:dark;--bg:#0D211A;--surface:#163126;--surface-2:#204333;--line:#37644D;--text:#EDFFF3;--muted:#B8D8C4;--accent:#58B889;--accent-2:#A3E5BE;--danger:#F18D8D}
+:root[data-theme="emerald"] body::before{background:radial-gradient(ellipse at 12% 12%,#397b55 0,transparent 40%),radial-gradient(ellipse at 90% 85%,#536b3e 0,transparent 42%),linear-gradient(145deg,#0b1d16,#1c3b2b 58%,#0b1d16)}
+/* Keep the content surfaces translucent enough to reveal each theme's backdrop */
+:root[data-theme="ocean"] .top,:root[data-theme="lavender"] .top,:root[data-theme="sunset"] .top,:root[data-theme="emerald"] .top{background:color-mix(in srgb,var(--surface) 94%,transparent)}
+:root[data-theme="ocean"] .account-card,:root[data-theme="lavender"] .account-card,:root[data-theme="sunset"] .account-card,:root[data-theme="emerald"] .account-card{background:color-mix(in srgb,var(--surface) 96%,transparent)}
