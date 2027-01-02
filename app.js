@@ -100,3 +100,24 @@ function tryChannel(index,token,attempt){if(token!==playToken)return;const v=$('
 document.querySelectorAll('.nav:not(#dynamicBrowseCategories .nav)').forEach(b=>b.addEventListener('click',()=>selectBrowseFilter(b.dataset.filter,b)));
 document.querySelectorAll('.mobile-dock [data-scroll]').forEach(button=>button.addEventListener('click',()=>{let target=$(button.dataset.scroll);if(button.dataset.scroll==='membershipCard'&&target?.classList.contains('hidden'))target=$('adminArea');if(!target)return;target.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.mobile-dock button').forEach(x=>x.classList.toggle('dock-active',x===button));}));$('faqOpen')?.addEventListener('click',()=>$('faqModal').style.display='flex');$('faqClose')?.addEventListener('click',()=>$('faqModal').style.display='none');$('faqModal')?.addEventListener('click',e=>{if(e.target===$('faqModal'))$('faqModal').style.display='none';});
 $('recordStart')?.addEventListener('click',startRecording);$('recordStop')?.addEventListener('click',()=>stopRecording());$('video')?.addEventListener('playing',updateRecordingControls);$('video')?.addEventListener('pause',updateRecordingControls);$('video')?.addEventListener('loadeddata',updateRecordingControls);$('favoritesHeader')?.addEventListener('click',()=>selectBrowseFilter('favorites',$('favoritesHeader')));$('browseToggle')?.addEventListener('click',()=>{const open=$('browseWrap').classList.toggle('open');$('browseToggle').setAttribute('aria-expanded',String(open));});document.addEventListener('click',e=>{if(!$('browseWrap').contains(e.target)){$('browseWrap').classList.remove('open');$('browseToggle').setAttribute('aria-expanded','false');}});$('search')?.addEventListener('input',render);$('reload')?.addEventListener('click',load);load();
+
+ 
+/* Theme-specific falling leaves: create one lightweight overlay and show it only in Forest Mist. */
+(function setupForestLeaves(){
+ const layer=document.createElement('div');
+ layer.className='forest-leaf-layer';
+ layer.setAttribute('aria-hidden','true');
+ const leaves=['🍃','🍂','🍃','🍁'];
+ for(let i=0;i<16;i++){
+  const leaf=document.createElement('span');
+  leaf.className='forest-leaf';
+  leaf.textContent=leaves[i%leaves.length];
+  leaf.style.setProperty('--leaf-left',(3+(i*37)%94)+'%');
+  leaf.style.setProperty('--leaf-size',(13+(i%4)*5)+'px');
+  leaf.style.setProperty('--leaf-duration',(13+(i%7)*2)+'s');
+  leaf.style.setProperty('--leaf-delay',(-((i*3)%19))+'s');
+  leaf.style.setProperty('--leaf-drift',((i%2?1:-1)*(24+(i%5)*12))+'px');
+  layer.appendChild(leaf);
+ }
+ document.body.appendChild(layer);
+})();
