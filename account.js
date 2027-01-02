@@ -77,7 +77,7 @@ async function previewVipPrice(){
  const p=data[0];const msg='Original: BDT '+Number(p.original_amount).toLocaleString('en-BD')+' · Discount: BDT '+Number(p.discount_amount).toLocaleString('en-BD')+' · Pay: BDT '+Number(p.final_amount).toLocaleString('en-BD');
  say('vipPricePreview',p.coupon_status==='valid'?msg:(code?'Coupon '+p.coupon_status.replace('_',' ')+'. ':'')+'VIP price: BDT '+Number(p.original_amount).toLocaleString('en-BD'));
 }
-async function refreshProfile(){if(!user)return;const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;const end=profile.subscription_until?new Date(profile.subscription_until):null;const trialEnd=new Date(new Date(profile.trial_started_at).getTime()+10*60*1000);const access=end&&end>new Date()?'Subscription: '+accessRemaining(profile.subscription_until):trialEnd>new Date()?'Free trial: '+formatRemainingTime(trialEnd.getTime()-Date.now())+' remaining':'Trial expired — choose a plan';let limit='Not recorded';const {data:ledger,error:ledgerError}=await sb.from('payment_ledger').select('plan_duration_value,plan_duration_unit,approved_at').eq('user_id',user.id).order('approved_at',{ascending:false}).limit(1).maybeSingle();if(!ledgerError&&ledger)limit=daysText(durationDays(ledger.plan_duration_value,ledger.plan_duration_unit));const remaining=remainingDays(profile.subscription_until);const admin=isLiveTvAdmin();const vipActive=admin||!!(profile.vip_until&&new Date(profile.vip_until)>new Date());
+async function refreshProfile(){if(!user)return;if(isLiveTvAdmin()){profile=null;say('memberSummary','Admin account · Unlimited TV access · No membership plan or trial required.');say('profileUsername','Admin');say('profileMemberId','—');say('profileVerificationId','—');say('profilePhone','—');say('profileAccess','Unlimited access');say('profileSpend','—');say('profileVip','⭐ ADMIN · Unlimited TV access');$('vipEmoji').value='⭐';$('saveVipEmoji').classList.add('hidden');say('vipEmojiStatus','Admin account');if($('cryptoAccountId'))$('cryptoAccountId').textContent='—';return;}const {data,error}=await sb.from('profiles').select('*').eq('id',user.id).single();if(error)throw error;profile=data;const end=profile.subscription_until?new Date(profile.subscription_until):null;const trialEnd=new Date(new Date(profile.trial_started_at).getTime()+10*60*1000);const access=end&&end>new Date()?'Subscription: '+accessRemaining(profile.subscription_until):trialEnd>new Date()?'Free trial: '+formatRemainingTime(trialEnd.getTime()-Date.now())+' remaining':'Trial expired — choose a plan';let limit='Not recorded';const {data:ledger,error:ledgerError}=await sb.from('payment_ledger').select('plan_duration_value,plan_duration_unit,approved_at').eq('user_id',user.id).order('approved_at',{ascending:false}).limit(1).maybeSingle();if(!ledgerError&&ledger)limit=daysText(durationDays(ledger.plan_duration_value,ledger.plan_duration_unit));const remaining=remainingDays(profile.subscription_until);const admin=isLiveTvAdmin();const vipActive=admin||!!(profile.vip_until&&new Date(profile.vip_until)>new Date());
 say('memberSummary','Signed in as '+profile.username+(vipActive?' · '+(profile.vip_emoji||'⭐')+' VIP':'')+' · '+access+' · Remaining access: '+daysText(remaining));
 say('profileUsername',(profile.username||'—')+(vipActive?' '+(profile.vip_emoji||'⭐')+' VIP':''));say('profileMemberId',profile.member_code||'Not assigned');say('profileVerificationId',profile.verification_code||'Not assigned');say('profilePhone',profile.phone_e164||'Not provided');say('profileAccess',access);say('profileSpend','BDT '+Number(profile.lifetime_paid_total||0).toFixed(0));say('profileVip',admin?'⭐ VIP · ADMIN · Unlimited TV access':vipActive?(profile.vip_emoji||'⭐')+' VIP · Until '+new Date(profile.vip_until).toLocaleString():'Not active');$('vipEmoji').value=profile.vip_emoji||'⭐';$('saveVipEmoji').classList.toggle('hidden',!vipActive);say('vipEmojiStatus',vipActive?'Emoji changes remaining: '+Math.max(0,3-Number(profile.vip_emoji_changes||0))+' / 3':'Emoji selection will be saved when VIP is activated.');
 if($('cryptoAccountId'))$('cryptoAccountId').textContent=user.id;}
@@ -87,7 +87,7 @@ async function loadChat(){const {data,error}=await sb.from('chat_messages').sele
 function renderAdminMembers(){
  const box=$('memberList');if(!box)return;box.replaceChildren();
  const term=($('adminMemberSearch')?.value||'').trim().toLowerCase();
- const matches=adminMembers.filter(m=>!term||[m.username,m.member_code,m.verification_code,m.id].some(v=>String(v||'').toLowerCase().includes(term)));
+ const matches=adminMembers.filter(m=>m.id!=='ab05a1cf-c280-4d67-a57d-88d529c18ee8').filter(m=>!term||[m.username,m.member_code,m.verification_code,m.id].some(v=>String(v||'').toLowerCase().includes(term)));
  say('adminMemberShown',matches.length+' shown');
  if(!matches.length){box.textContent=term?'No users match that search.':'No members found.';return;}
  for(const m of matches){
@@ -104,7 +104,7 @@ function renderAdminMembers(){
  }
 }
 async function loadMembers(){
- const {data,error}=await sb.from('profiles').select('id,username,member_code,verification_code,is_banned,subscription_until,lifetime_paid_total,vip_until,vip_emoji').order('created_at',{ascending:false}).limit(1000);
+ const {data,error}=await sb.from('profiles').select('id,username,member_code,verification_code,is_banned,subscription_until,lifetime_paid_total,vip_until,vip_emoji').neq('id','ab05a1cf-c280-4d67-a57d-88d529c18ee8').order('created_at',{ascending:false}).limit(1000);
  const box=$('memberList');if(error){box.textContent=error.message;return;}
  adminMembers=data||[];if(adminMembers.length){const ids=adminMembers.map(x=>x.id);const {data:ledger,error:ledgerError}=await sb.from('payment_ledger').select('user_id,plan_duration_value,plan_duration_unit,approved_at').in('user_id',ids).order('approved_at',{ascending:false}).limit(5000);if(ledgerError)console.warn('Could not load member plan limits:',ledgerError);else{const latest=new Map();for(const item of ledger||[])if(!latest.has(item.user_id))latest.set(item.user_id,durationDays(item.plan_duration_value,item.plan_duration_unit));adminMembers.forEach(m=>m.total_plan_days=latest.get(m.id)??null);}}say('adminMemberCount',adminMembers.length);say('adminBannedCount',adminMembers.filter(x=>x.is_banned).length);
  const search=$('adminMemberSearch');if(search&&!search.dataset.bound){search.addEventListener('input',renderAdminMembers);search.dataset.bound='1';}
@@ -329,6 +329,7 @@ async function afterLogin(){
  profile=null;
  const admin=isLiveTvAdmin();
  $('membershipCard').classList.toggle('hidden',admin);
+ $('profileOpen').classList.toggle('hidden',admin);
  $('accountOpen').classList.add('hidden');
  $('profileOpen').classList.remove('hidden');
  $('accountLogout').classList.remove('hidden');
