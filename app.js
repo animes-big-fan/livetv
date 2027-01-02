@@ -43,7 +43,46 @@ function selectBrowseFilter(value,button){
  button?.classList.add('active');filter=value;render();
  $('browseWrap').classList.remove('open');$('browseToggle').setAttribute('aria-expanded','false');
 }
-function render(){const q=$('search').value.trim().toLowerCase();let list=channels.filter(c=>{const text=(c.name+' '+c.group+' '+c.country).toLowerCase();if(q&&!text.includes(q))return false;if(filter==='favorites')return favorites.has(c.url);if(filter==='all')return true;if(filter==='anime')return /anime|animation|cartoon/i.test(c.group+' '+c.name);if(filter.startsWith('group:'))return (c.group||'Other').trim()===filter.slice(6);if(filter==='Bangladesh')return /bangladesh|\bbd\b/i.test(c.country+' '+c.group+' '+c.name);return category(c).includes(filter.toLowerCase())});$('listTitle').textContent=filter==='all'?'All channels':filter==='favorites'?'Your favorites':filter;$('count').textContent=list.length.toLocaleString()+' channels';const frag=document.createDocumentFragment();if(!list.length){$('channels').innerHTML='<div class="empty">No channels found. Try another search or category.</div>';return;}list.forEach(c=>{const card=document.createElement('article');card.className='card';card.tabIndex=0;const logo=document.createElement('div');logo.className='logo';if(c.logo){const img=document.createElement('img');img.loading='lazy';img.src=c.logo;img.alt='';img.onerror=()=>{logo.innerHTML='<span class="fallback">'+escapeHtml(c.name.slice(0,1).toUpperCase())+'</span>'};logo.append(img)}else logo.innerHTML='<span class="fallback">'+escapeHtml(c.name.slice(0,1).toUpperCase())+'</span>';const name=document.createElement('div');name.className='cardname';name.textContent=c.name;const meta=document.createElement('div');meta.className='cardmeta';meta.textContent=c.group+(c.country?' · '+c.country:'');const fav=document.createElement('button');fav.type='button';fav.className='favorite-toggle';fav.textContent=favorites.has(c.url)?'★ Saved':'☆ Favorite';fav.setAttribute('aria-pressed',String(favorites.has(c.url)));fav.addEventListener('click',e=>{e.stopPropagation();if(favorites.has(c.url))favorites.delete(c.url);else favorites.add(c.url);saveFavorites();fav.textContent=favorites.has(c.url)?'★ Saved':'☆ Favorite';fav.setAttribute('aria-pressed',String(favorites.has(c.url)));if(filter==='favorites')render();if(typeof window.liveTvOnFavoriteChange==='function')window.liveTvOnFavoriteChange(c.url,favorites.has(c.url));});card.append(logo,name,meta,fav);card.addEventListener('click',()=>play(c));card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play(c)}});frag.append(card)});$('channels').replaceChildren(frag);}
+let renderLimit=60;
+function render(loadNext=false){
+ if(!loadNext)renderLimit=60;
+ const q=$('search').value.trim().toLowerCase();
+ const list=channels.filter(c=>{
+  const text=(c.name+' '+c.group+' '+c.country).toLowerCase();
+  if(q&&!text.includes(q))return false;
+  if(filter==='favorites')return favorites.has(c.url);
+  if(filter==='all')return true;
+  if(filter==='anime')return /anime|animation|cartoon/i.test(c.group+' '+c.name);
+  if(filter.startsWith('group:'))return (c.group||'Other').trim()===filter.slice(6);
+  if(filter==='Bangladesh')return /bangladesh|\\bbd\\b/i.test(c.country+' '+c.group+' '+c.name);
+  return category(c).includes(filter.toLowerCase());
+ });
+ $('listTitle').textContent=filter==='all'?'All channels':filter==='favorites'?'Your favorites':filter;
+ $('count').textContent=list.length.toLocaleString()+' channels';
+ const frag=document.createDocumentFragment();
+ if(!list.length){$('channels').innerHTML='<div class="empty">No channels found. Try another search or category.</div>';return;}
+ list.slice(0,renderLimit).forEach(c=>{
+  const card=document.createElement('article');card.className='card';card.tabIndex=0;
+  const logo=document.createElement('div');logo.className='logo';
+  if(c.logo){
+   const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.src=c.logo;img.alt='';
+   img.onerror=()=>{logo.innerHTML='<span class="fallback">'+escapeHtml(c.name.slice(0,1).toUpperCase())+'</span>'};logo.append(img);
+  }else logo.innerHTML='<span class="fallback">'+escapeHtml(c.name.slice(0,1).toUpperCase())+'</span>';
+  const name=document.createElement('div');name.className='cardname';name.textContent=c.name;
+  const meta=document.createElement('div');meta.className='cardmeta';meta.textContent=c.group+(c.country?' · '+c.country:'');
+  const fav=document.createElement('button');fav.type='button';fav.className='favorite-toggle';
+  fav.textContent=favorites.has(c.url)?'★ Saved':'☆ Favorite';fav.setAttribute('aria-pressed',String(favorites.has(c.url)));
+  fav.addEventListener('click',e=>{e.stopPropagation();if(favorites.has(c.url))favorites.delete(c.url);else favorites.add(c.url);saveFavorites();fav.textContent=favorites.has(c.url)?'★ Saved':'☆ Favorite';fav.setAttribute('aria-pressed',String(favorites.has(c.url)));if(filter==='favorites')render();if(typeof window.liveTvOnFavoriteChange==='function')window.liveTvOnFavoriteChange(c.url,favorites.has(c.url));});
+  card.append(logo,name,meta,fav);card.addEventListener('click',()=>play(c));
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();play(c)}});
+  frag.append(card);
+ });
+ if(list.length>renderLimit){
+  const more=document.createElement('button');more.type='button';more.className='load-more-channels';more.textContent='Load more channels ('+(list.length-renderLimit)+' remaining)';
+  more.addEventListener('click',()=>{renderLimit+=60;render(true);});frag.append(more);
+ }
+ $('channels').replaceChildren(frag);
+}
 function escapeHtml(s){return s.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 let playToken=0,playTimer=null,mediaRecorder=null,recordedChunks=[],recordingStartedAt=0;
 function updateRecordingControls(){
@@ -96,10 +135,10 @@ function startRecording(){
 }
 function stopCurrent(){stopRecording('Channel playback changed.');if(playTimer)clearTimeout(playTimer);playTimer=null;if(hls){hls.destroy();hls=null;}}
 async function play(c){if(window.liveTvGate && !(await window.liveTvGate()))return;const start=channels.indexOf(c);if(start<0)return;const token=++playToken;stopCurrent();$('emptyPlayer').style.display='none';$('video').style.display='block';tryChannel(start,token,0);}
-function tryChannel(index,token,attempt){if(token!==playToken)return;const v=$('video');if(index>=channels.length||attempt>=12){$('nowMeta').textContent='No working stream found in the next 12 channels. Choose another channel or refresh the list.';return;}const c=channels[index];stopCurrent();$('nowName').textContent=c.name;$('nowMeta').textContent='Checking stream '+(attempt+1)+' of up to 12…';v.pause();v.removeAttribute('src');v.load();let ready=false;const markReady=()=>{if(token!==playToken)return;ready=true;if(playTimer)clearTimeout(playTimer);playTimer=null;$('nowMeta').textContent=c.group+(c.country?' · '+c.country:'');};const fail=()=>{if(token!==playToken||ready)return;stopCurrent();$('nowMeta').textContent='Stream unavailable — trying next channel…';tryChannel(index+1,token,attempt+1);};v.addEventListener('playing',markReady,{once:true});v.addEventListener('error',fail,{once:true});const isHls=/\.m3u8($|\?)/i.test(c.url);if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,manifestLoadingTimeOut:10000,fragLoadingTimeOut:12000});hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)fail();});hls.loadSource(c.url);hls.attachMedia(v);}else{v.src=c.url;}playTimer=setTimeout(()=>{if(!ready)fail();},15000);v.play().catch(()=>{if(!ready)fail();});}
+function tryChannel(index,token,attempt){if(token!==playToken)return;const v=$('video');if(index>=channels.length||attempt>=3){$('nowMeta').textContent='No working stream found after 3 quick attempts. Choose another channel or refresh the list.';return;}const c=channels[index];stopCurrent();$('nowName').textContent=c.name;$('nowMeta').textContent='Checking stream '+(attempt+1)+' of up to 12…';v.pause();v.removeAttribute('src');v.load();let ready=false;const markReady=()=>{if(token!==playToken)return;ready=true;if(playTimer)clearTimeout(playTimer);playTimer=null;$('nowMeta').textContent=c.group+(c.country?' · '+c.country:'');};const fail=()=>{if(token!==playToken||ready)return;stopCurrent();$('nowMeta').textContent='Stream unavailable — trying next channel…';tryChannel(index+1,token,attempt+1);};v.addEventListener('playing',markReady,{once:true});v.addEventListener('error',fail,{once:true});const isHls=/\.m3u8($|\?)/i.test(c.url);if(isHls&&window.Hls&&Hls.isSupported()){hls=new Hls({enableWorker:true,manifestLoadingTimeOut:7000,fragLoadingTimeOut:8000});hls.on(Hls.Events.ERROR,(_,data)=>{if(data.fatal)fail();});hls.loadSource(c.url);hls.attachMedia(v);}else{v.src=c.url;}playTimer=setTimeout(()=>{if(!ready)fail();},8000);v.play().catch(()=>{if(!ready)fail();});}
 document.querySelectorAll('.nav:not(#dynamicBrowseCategories .nav)').forEach(b=>b.addEventListener('click',()=>selectBrowseFilter(b.dataset.filter,b)));
 document.querySelectorAll('.mobile-dock [data-scroll]').forEach(button=>button.addEventListener('click',()=>{let target=$(button.dataset.scroll);if(button.dataset.scroll==='membershipCard'&&target?.classList.contains('hidden'))target=$('adminArea');if(!target)return;target.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.mobile-dock button').forEach(x=>x.classList.toggle('dock-active',x===button));}));$('faqOpen')?.addEventListener('click',()=>$('faqModal').style.display='flex');$('faqClose')?.addEventListener('click',()=>$('faqModal').style.display='none');$('faqModal')?.addEventListener('click',e=>{if(e.target===$('faqModal'))$('faqModal').style.display='none';});
-$('recordStart')?.addEventListener('click',startRecording);$('recordStop')?.addEventListener('click',()=>stopRecording());$('video')?.addEventListener('playing',updateRecordingControls);$('video')?.addEventListener('pause',updateRecordingControls);$('video')?.addEventListener('loadeddata',updateRecordingControls);$('favoritesHeader')?.addEventListener('click',()=>selectBrowseFilter('favorites',$('favoritesHeader')));$('browseToggle')?.addEventListener('click',()=>{const open=$('browseWrap').classList.toggle('open');$('browseToggle').setAttribute('aria-expanded',String(open));});document.addEventListener('click',e=>{if(!$('browseWrap').contains(e.target)){$('browseWrap').classList.remove('open');$('browseToggle').setAttribute('aria-expanded','false');}});$('search')?.addEventListener('input',render);$('reload')?.addEventListener('click',load);load();
+$('recordStart')?.addEventListener('click',startRecording);$('recordStop')?.addEventListener('click',()=>stopRecording());$('video')?.addEventListener('playing',updateRecordingControls);$('video')?.addEventListener('pause',updateRecordingControls);$('video')?.addEventListener('loadeddata',updateRecordingControls);$('favoritesHeader')?.addEventListener('click',()=>selectBrowseFilter('favorites',$('favoritesHeader')));$('browseToggle')?.addEventListener('click',()=>{const open=$('browseWrap').classList.toggle('open');$('browseToggle').setAttribute('aria-expanded',String(open));});document.addEventListener('click',e=>{if(!$('browseWrap').contains(e.target)){$('browseWrap').classList.remove('open');$('browseToggle').setAttribute('aria-expanded','false');}});let searchRenderTimer=null;$('search')?.addEventListener('input',()=>{clearTimeout(searchRenderTimer);searchRenderTimer=setTimeout(render,120);});$('reload')?.addEventListener('click',load);load();
 
  
 /* Theme-specific falling leaves: create one lightweight overlay and show it only in Forest Mist. */
