@@ -665,3 +665,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 }
 :root:not([data-theme="forest"]) .forest-leaf-layer{display:none}
 @media(prefers-reduced-motion:reduce){.forest-leaf-layer{display:none!important}}
+
+/* Japan theme 1: Sakura / Cherry Blossom */
+:root[data-theme="sakura"]{color-scheme:light;--bg:#FFF7FA;--surface:#FFFFFF;--surface-2:#FCEBF1;--line:#EBCAD7;--text:#482D3A;--muted:#805D6D;--accent:#D9799D;--accent-2:#A94E75;--danger:#B84C61}
+:root[data-theme="sakura"] body{background-color:var(--bg);background-image:radial-gradient(ellipse at 12% -8%,#F4B9D033,transparent 34rem),radial-gradient(ellipse at 90% 12%,#E9A9C522,transparent 32rem)}
+:root[data-theme="sakura"] .hero{background:linear-gradient(115deg,#F9DCE7,#FCEAF0 55%,#F4D4E2);border-color:#E9B8CB}
+:root[data-theme="sakura"] .hero h1,:root[data-theme="sakura"] .hero p,:root[data-theme="sakura"] .hero .eyebrow{color:#63394D}
+.sakura-petal-layer{position:fixed;inset:0;z-index:25;overflow:hidden;pointer-events:none;contain:strict;display:none}
+:root[data-theme="sakura"] .sakura-petal-layer{display:block}
+.sakura-petal{position:absolute;top:-8vh;left:var(--petal-left);font-size:var(--petal-size);opacity:0;filter:drop-shadow(0 2px 3px #a94e7525);animation:sakura-petal-fall var(--petal-duration) linear var(--petal-delay) infinite}
+@keyframes sakura-petal-fall{0%{transform:translate3d(0,-8vh,0) rotate(0deg);opacity:0}9%{opacity:.7}50%{transform:translate3d(var(--petal-drift),52vh,0) rotate(190deg);opacity:.6}92%{opacity:.48}100%{transform:translate3d(calc(var(--petal-drift) * -.6),112vh,0) rotate(380deg);opacity:0}}
+/* Japan theme 2: Midnight indigo with lantern-red accents */
+:root[data-theme="japan-night"]{color-scheme:dark;--bg:#0B1020;--surface:#151D35;--surface-2:#202B49;--line:#344263;--text:#F4F1EA;--muted:#C1C6D4;--accent:#C6535C;--accent-2:#F0A1A0;--danger:#F08B91}
+:root[data-theme="japan-night"] body{background-color:var(--bg);background-image:radial-gradient(ellipse at 12% -8%,#C6535C22,transparent 34rem),radial-gradient(ellipse at 90% 12%,#536DAA20,transparent 32rem)}
+:root[data-theme="japan-night"] .hero{background:linear-gradient(115deg,#20213D,#182B45 58%,#3B202F);border-color:#75404F}
+:root[data-theme="japan-night"] .hero h1,:root[data-theme="japan-night"] .hero p{color:#F4F1EA}
+:root[data-theme="japan-night"] .hero .eyebrow{color:#F0A1A0}
+@media(prefers-reduced-motion:reduce){.sakura-petal-layer{display:none!important}}
