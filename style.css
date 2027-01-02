@@ -501,3 +501,133 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 }
 ::selection{background:#F5EECD;color:#654D3E}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+
+/* RB-ByTE dark mode: charcoal, berry and soft-white palette */
+:root:not([data-theme="light"]){
+ color-scheme:dark;
+ --bg:#2C2C2C;
+ --surface:#853953;
+ --surface-2:#612D53;
+ --line:#A66A83;
+ --text:#F3F4F4;
+ --muted:#D7C8CE;
+ --accent:#612D53;
+ --accent-2:#F3F4F4;
+ --danger:#F3F4F4;
+}
+:root:not([data-theme="light"]) body{
+ background:linear-gradient(145deg,#2C2C2C 0%,#352A30 52%,#2C2C2C 100%);
+ color:#F3F4F4;
+}
+:root:not([data-theme="light"]) .top,
+:root:not([data-theme="light"]) .account-card,
+:root:not([data-theme="light"]) .browse-menu,
+:root:not([data-theme="light"]) .modal,
+:root:not([data-theme="light"]) .mobile-dock{
+ background-color:#853953;
+ border-color:#A66A83;
+ color:#F3F4F4;
+}
+:root:not([data-theme="light"]) .top{background:rgba(44,44,44,.97);border-bottom-color:#853953}
+:root:not([data-theme="light"]) .brand,
+:root:not([data-theme="light"]) .brand span,
+:root:not([data-theme="light"]) .brand b,
+:root:not([data-theme="light"]) .account-card h2,
+:root:not([data-theme="light"]) .sectionhead h2,
+:root:not([data-theme="light"]) .channel-now,
+:root:not([data-theme="light"]) .empty-player h2{color:#F3F4F4}
+:root:not([data-theme="light"]) .browse-toggle,
+:root:not([data-theme="light"]) .theme-toggle,
+:root:not([data-theme="light"]) .account-btn,
+:root:not([data-theme="light"]) .account-action,
+:root:not([data-theme="light"]) .record-btn,
+:root:not([data-theme="light"]) .search input,
+:root:not([data-theme="light"]) .account-input,
+:root:not([data-theme="light"]) .chat-log,
+:root:not([data-theme="light"]) .plan,
+:root:not([data-theme="light"]) .payment-method,
+:root:not([data-theme="light"]) .payment-instructions,
+:root:not([data-theme="light"]) .my-payments-panel,
+:root:not([data-theme="light"]) .profile-purchase-panel,
+:root:not([data-theme="light"]) .plan-choice,
+:root:not([data-theme="light"]) .admin-stat,
+:root:not([data-theme="light"]) .admin-payment-row,
+:root:not([data-theme="light"]) .mobile-dock button{
+ background:#612D53;
+ border-color:#A66A83;
+ color:#F3F4F4;
+}
+:root:not([data-theme="light"]) .search input::placeholder,
+:root:not([data-theme="light"]) .account-input::placeholder{color:#D7C8CE;opacity:1}
+:root:not([data-theme="light"]) .nav,
+:root:not([data-theme="light"]) .cardname,
+:root:not([data-theme="light"]) .cardmeta,
+:root:not([data-theme="light"]) .count,
+:root:not([data-theme="light"]) .status,
+:root:not([data-theme="light"]) .muted,
+:root:not([data-theme="light"]) .account-card p,
+:root:not([data-theme="light"]) .recording-status,
+:root:not([data-theme="light"]) .channel-sub{color:#F3F4F4}
+:root:not([data-theme="light"]) .nav:hover,
+:root:not([data-theme="light"]) .nav.active,
+:root:not([data-theme="light"]) .mobile-dock button.dock-active{
+ background:#612D53;color:#F3F4F4;box-shadow:inset 3px 0 #F3F4F4
+}
+:root:not([data-theme="light"]) .card,
+:root:not([data-theme="light"]) .recommendations .card,
+:root:not([data-theme="light"]) .empty{
+ background:#853953;border-color:#A66A83;color:#F3F4F4
+}
+:root:not([data-theme="light"]) .card:hover,
+:root:not([data-theme="light"]) .card:focus-visible{
+ background:#612D53;border-color:#F3F4F4
+}
+:root:not([data-theme="light"]) .logo,
+:root:not([data-theme="light"]) .recommendations .logo{background:#2C2C2C}
+:root:not([data-theme="light"]) .logo .fallback{color:#F3F4F4}
+:root:not([data-theme="light"]) .playerbox{background:#2C2C2C;border-color:#853953}
+:root:not([data-theme="light"]) .video-wrap,
+:root:not([data-theme="light"]) .watch-main .video-wrap{
+ background:radial-gradient(ellipse at center,#853953 0%,#2C2C2C 72%)
+}
+:root:not([data-theme="light"]) .playerbar,
+:root:not([data-theme="light"]) .recording-toolbar{
+ background:#853953;color:#F3F4F4;border-color:#A66A83
+}
+:root:not([data-theme="light"]) .livepill{
+ color:#F3F4F4;border-color:#A66A83;background:#612D53
+}
+:root:not([data-theme="light"]) .account-action.primary,
+:root:not([data-theme="light"]) .account-action.primary:hover{
+ background:#612D53;border-color:#F3F4F4;color:#F3F4F4;box-shadow:none
+}
+:root:not([data-theme="light"]) .favorite-toggle{
+ background:#612D53;border-color:#A66A83;color:#F3F4F4
+}
+:root:not([data-theme="light"]) .favorite-toggle[aria-pressed=true]{
+ background:#853953;border-color:#F3F4F4;color:#F3F4F4
+}
+:root:not([data-theme="light"]) .footer,
+:root:not([data-theme="light"]) .footer a,
+:root:not([data-theme="light"]) .faq-content a{color:#F3F4F4;border-color:#853953}
+:root:not([data-theme="light"]) .announcement-ticker{
+ background:#853953;color:#F3F4F4;border-color:#A66A83
+}
+:root:not([data-theme="light"]) .announcement-item b{background:#612D53;color:#F3F4F4}
+:root:not([data-theme="light"]) .announcement-item code{border-color:#F3F4F4;color:#F3F4F4}
+:root:not([data-theme="light"]) .vip-badge{background:#612D53;border-color:#A66A83;color:#F3F4F4}
+:root:not([data-theme="light"]) .profile-details>div{
+ background:#612D53;border-color:#A66A83;color:#F3F4F4
+}
+:root:not([data-theme="light"]) .profile-details>div span,
+:root:not([data-theme="light"]) .profile-details>div strong{color:#F3F4F4}
+:root:not([data-theme="light"]) .payment-method:has(input:checked),
+:root:not([data-theme="light"]) .plan-choice.selected{
+ border-color:#F3F4F4;box-shadow:0 0 0 2px #F3F4F455
+}
+:root:not([data-theme="light"]) button:focus-visible,
+:root:not([data-theme="light"]) input:focus-visible,
+:root:not([data-theme="light"]) select:focus-visible,
+:root:not([data-theme="light"]) .card:focus-visible{outline-color:#F3F4F4}
+:root:not([data-theme="light"]) ::selection{background:#F3F4F4;color:#2C2C2C}
