@@ -186,5 +186,12 @@ values
   ('nogod pin'),
   ('account bondho hoye jabe'),
   ('nishchit lav'),
-  ('bina jhukite ay')
+  ('bina jhukite ay'),
+  ('boka choda'),
+  ('bokchod'),
+  ('fuck'),
+  ('shit'),
+  ('চোদ'),
+  ('বাল'),
+  ('শুয়োর')
 on conflict (term) do nothing;
