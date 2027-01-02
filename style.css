@@ -407,3 +407,14 @@ body{
 .channel-toolbar .reload{padding:8px 12px;border-radius:10px;font-size:11px;background:var(--surface);border-color:var(--line);color:var(--muted)}
 .channel-toolbar .reload:hover{color:var(--text);border-color:var(--accent)}
 @media(max-width:760px){.channel-toolbar{margin-bottom:10px}}
+
+
+/* Local live-stream recording controls */
+.recording-toolbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:11px 15px;border-top:1px solid var(--line);background:var(--surface)}
+.record-btn{min-height:36px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2);color:var(--text);font:inherit;font-size:12px;font-weight:750;cursor:pointer}
+.record-btn:not(:disabled):hover{border-color:var(--accent);transform:translateY(-1px)}
+.record-btn:disabled{opacity:.42;cursor:not-allowed}
+.record-btn#recordStart:not(:disabled){border-color:#ef444466;color:#f87171}
+.stop-record-btn:not(:disabled){border-color:#ef444466;color:#f87171}
+.recording-status{flex:1 1 210px;min-width:0;color:var(--muted);font-size:11px;line-height:1.45}
+@media(max-width:520px){.recording-toolbar{gap:7px;padding:10px}.record-btn{font-size:11px;padding:8px 10px}.recording-status{flex-basis:100%}}
