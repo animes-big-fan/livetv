@@ -7,7 +7,7 @@ const favorites=new Set(favoriteData);
 function saveFavorites(){storageSet('livetv-favorites',JSON.stringify([...favorites]));}
 window.liveTvApplyFavorites=urls=>{favorites.clear();(urls||[]).forEach(url=>{if(typeof url==='string')favorites.add(url)});saveFavorites();render();};
 window.liveTvOnFavoriteChange=null;
-const allowedThemes=new Set(['white','dark','forest','warm']);
+const allowedThemes=new Set(['white','dark','forest','warm','sakura','japan-night']);
 const storedTheme=storageGet('rbx-livetv-theme','dark');
 const savedTheme=allowedThemes.has(storedTheme)?storedTheme:'dark';
 function applyTheme(theme,persist=true){
@@ -16,7 +16,7 @@ function applyTheme(theme,persist=true){
  const picker=$('themeSelect');
  if(picker&&picker.value!==next)picker.value=next;
  const meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.content=next==='white'?'#FFFFFF':next==='forest'?'#123B36':next==='warm'?'#EBE2CC':'#2C2C2C';
+ if(meta)meta.content=next==='white'?'#FFFFFF':next==='forest'?'#123B36':next==='warm'?'#EBE2CC':next==='sakura'?'#F8DCE6':next==='japan-night'?'#11172B':'#2C2C2C';
  if(persist)storageSet('rbx-livetv-theme',next);
 }
 applyTheme(savedTheme,false);
@@ -119,5 +119,15 @@ $('recordStart')?.addEventListener('click',startRecording);$('recordStop')?.addE
   leaf.style.setProperty('--leaf-drift',((i%2?1:-1)*(24+(i%5)*12))+'px');
   layer.appendChild(leaf);
  }
+ document.body.appendChild(layer);
+})();
+
+/* Sakura theme falling petals */
+(function setupSakuraPetals(){
+ const layer=document.createElement('div');layer.className='sakura-petal-layer';layer.setAttribute('aria-hidden','true');
+ for(let i=0;i<18;i++){const p=document.createElement('span');p.className='sakura-petal';p.textContent=['🌸','✿','❀'][i%3];
+ p.style.setProperty('--petal-left',(2+(i*29)%96)+'%');p.style.setProperty('--petal-size',(12+(i%4)*4)+'px');
+ p.style.setProperty('--petal-duration',(14+(i%8)*2)+'s');p.style.setProperty('--petal-delay',(-((i*5)%23))+'s');
+ p.style.setProperty('--petal-drift',((i%2?1:-1)*(22+(i%6)*11))+'px');layer.appendChild(p);}
  document.body.appendChild(layer);
 })();
