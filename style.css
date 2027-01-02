@@ -66,6 +66,7 @@ a{color:var(--accent-2)}
 .account-action{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);color:var(--text);font-size:12px}
 .account-action:hover{border-color:var(--accent)}
 .account-action.primary{border-color:var(--accent);background:var(--accent);color:white}
+.math-captcha{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:10px}.math-captcha label{font-weight:600}.math-captcha input{width:120px;max-width:40%;margin:0}.math-captcha button{font-size:12px;padding:7px 10px}
 .account-status{min-height:16px;margin-top:9px;color:var(--muted);font-size:12px}
 .chat-log{height:190px;overflow:auto;margin:8px 0;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2)}
 .chat-line{overflow-wrap:anywhere;padding:5px 0;border-bottom:1px solid var(--line);font-size:12px}
