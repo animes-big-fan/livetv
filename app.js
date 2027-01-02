@@ -6,12 +6,23 @@ let favoriteData=[];try{const parsed=JSON.parse(storageGet('livetv-favorites','[
 const favorites=new Set(favoriteData);
 function saveFavorites(){storageSet('livetv-favorites',JSON.stringify([...favorites]));}
 window.liveTvApplyFavorites=urls=>{favorites.clear();(urls||[]).forEach(url=>{if(typeof url==='string')favorites.add(url)});saveFavorites();render();};
-window.liveTvOnFavoriteChange=null;const themeValue=storageGet('rbx-livetv-theme','dark');const savedTheme=themeValue==='light'?'light':'dark';
-document.documentElement.dataset.theme=savedTheme;
-function updateThemeButton(){const button=$('themeToggle');if(!button)return;const light=document.documentElement.dataset.theme==='light';button.textContent=light?'☾ Dark':'☀ Light';}
-updateThemeButton();
+window.liveTvOnFavoriteChange=null;
+const allowedThemes=new Set(['white','dark','forest','warm']);
+const storedTheme=storageGet('rbx-livetv-theme','dark');
+const savedTheme=allowedThemes.has(storedTheme)?storedTheme:'dark';
+function applyTheme(theme,persist=true){
+ const next=allowedThemes.has(theme)?theme:'dark';
+ document.documentElement.dataset.theme=next;
+ const picker=$('themeSelect');
+ if(picker&&picker.value!==next)picker.value=next;
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.content=next==='white'?'#FFFFFF':next==='forest'?'#123B36':next==='warm'?'#EBE2CC':'#2C2C2C';
+ if(persist)storageSet('rbx-livetv-theme',next);
+}
+applyTheme(savedTheme,false);
+$('themeSelect')?.addEventListener('change',event=>applyTheme(event.target.value));
 $('footerAdmin')?.addEventListener('click',()=>{const open=$('accountOpen');if(!open){alert('Account panel is unavailable. Reload the page.');return;}open.click();const name=$('authUsername'),pass=$('authPassword');if(name)name.value='ahr';if(pass){pass.value='';pass.focus();}});
-$('themeToggle')?.addEventListener('click',()=>{const next=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=next;storageSet('rbx-livetv-theme',next);updateThemeButton();});
+
 window.addEventListener('error',event=>{console.error('RB-ByTE Tv runtime error:',event.message,event.filename,event.lineno);});
 window.addEventListener('unhandledrejection',event=>{console.error('RB-ByTE Tv async error:',event.reason);const status=$('status');if(status)status.textContent='A website action failed. Reload the page; if it continues, contact the Admin.';});
 function attr(line,key){const m=line.match(new RegExp(key+'="([^"]*)"','i'));return m?m[1]:''}
