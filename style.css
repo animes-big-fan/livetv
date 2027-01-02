@@ -518,3 +518,136 @@ button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visibl
 @media(max-width:760px){.theme-picker{gap:4px}.theme-picker-label{display:none}.theme-select{max-width:128px}}
 @media(max-width:390px){.theme-select{max-width:112px;font-size:10px;padding-left:7px;padding-right:20px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+
+/* Dark Mode: true monochrome dark surfaces with high-contrast white text */
+:root[data-theme="dark"]{
+ color-scheme:dark;
+ --bg:#000000;
+ --surface:#0A0A0A;
+ --surface-2:#151515;
+ --line:#303030;
+ --text:#FFFFFF;
+ --muted:#FFFFFF;
+ --accent:#242424;
+ --accent-2:#FFFFFF;
+ --danger:#FFFFFF;
+}
+:root[data-theme="dark"] body{
+ background:#000000;
+ background-image:none;
+ color:#FFFFFF;
+}
+:root[data-theme="dark"] .top,
+:root[data-theme="dark"] .account-card,
+:root[data-theme="dark"] .browse-menu,
+:root[data-theme="dark"] .modal,
+:root[data-theme="dark"] .mobile-dock,
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .recommendations .card,
+:root[data-theme="dark"] .empty,
+:root[data-theme="dark"] .playerbar,
+:root[data-theme="dark"] .recording-toolbar,
+:root[data-theme="dark"] .announcement-ticker{
+ background:#0A0A0A;
+ color:#FFFFFF;
+ border-color:#303030;
+}
+:root[data-theme="dark"] .top{
+ background:rgba(0,0,0,.98);
+}
+:root[data-theme="dark"] .browse-toggle,
+:root[data-theme="dark"] .theme-select,
+:root[data-theme="dark"] .account-btn,
+:root[data-theme="dark"] .account-action,
+:root[data-theme="dark"] .record-btn,
+:root[data-theme="dark"] .search input,
+:root[data-theme="dark"] .account-input,
+:root[data-theme="dark"] .chat-log,
+:root[data-theme="dark"] .plan,
+:root[data-theme="dark"] .payment-method,
+:root[data-theme="dark"] .payment-instructions,
+:root[data-theme="dark"] .my-payments-panel,
+:root[data-theme="dark"] .profile-purchase-panel,
+:root[data-theme="dark"] .plan-choice,
+:root[data-theme="dark"] .admin-stat,
+:root[data-theme="dark"] .admin-payment-row,
+:root[data-theme="dark"] .mobile-dock button,
+:root[data-theme="dark"] .favorite-toggle,
+:root[data-theme="dark"] .profile-details>div{
+ background:#151515;
+ color:#FFFFFF;
+ border-color:#303030;
+}
+:root[data-theme="dark"] .brand,
+:root[data-theme="dark"] .brand span,
+:root[data-theme="dark"] .brand b,
+:root[data-theme="dark"] .account-card h2,
+:root[data-theme="dark"] .sectionhead h2,
+:root[data-theme="dark"] .channel-now,
+:root[data-theme="dark"] .empty-player h2,
+:root[data-theme="dark"] .empty-player p,
+:root[data-theme="dark"] .nav,
+:root[data-theme="dark"] .cardname,
+:root[data-theme="dark"] .cardmeta,
+:root[data-theme="dark"] .count,
+:root[data-theme="dark"] .status,
+:root[data-theme="dark"] .muted,
+:root[data-theme="dark"] .account-card p,
+:root[data-theme="dark"] .recording-status,
+:root[data-theme="dark"] .channel-sub,
+:root[data-theme="dark"] .footer,
+:root[data-theme="dark"] .footer a,
+:root[data-theme="dark"] .faq-content a,
+:root[data-theme="dark"] .profile-details>div span,
+:root[data-theme="dark"] .profile-details>div strong,
+:root[data-theme="dark"] .admin-stat strong,
+:root[data-theme="dark"] .profile-details strong,
+:root[data-theme="dark"] .profile-details span{
+ color:#FFFFFF;
+}
+:root[data-theme="dark"] .search input::placeholder,
+:root[data-theme="dark"] .account-input::placeholder{
+ color:#FFFFFF;opacity:.85;
+}
+:root[data-theme="dark"] .video-wrap,
+:root[data-theme="dark"] .watch-main .video-wrap,
+:root[data-theme="dark"] .playerbox,
+:root[data-theme="dark"] .logo,
+:root[data-theme="dark"] .recommendations .logo{
+ background:#000000;
+ border-color:#303030;
+}
+:root[data-theme="dark"] .nav:hover,
+:root[data-theme="dark"] .nav.active,
+:root[data-theme="dark"] .mobile-dock button.dock-active,
+:root[data-theme="dark"] .card:hover,
+:root[data-theme="dark"] .card:focus-visible,
+:root[data-theme="dark"] .favorite-toggle[aria-pressed="true"]{
+ background:#242424;
+ color:#FFFFFF;
+ border-color:#FFFFFF;
+ box-shadow:none;
+}
+:root[data-theme="dark"] .livepill,
+:root[data-theme="dark"] .vip-badge,
+:root[data-theme="dark"] .announcement-item b{
+ background:#151515;
+ color:#FFFFFF;
+ border-color:#555555;
+}
+:root[data-theme="dark"] .account-action.primary,
+:root[data-theme="dark"] .account-action.primary:hover{
+ background:#242424;
+ color:#FFFFFF;
+ border-color:#FFFFFF;
+}
+:root[data-theme="dark"] button:focus-visible,
+:root[data-theme="dark"] input:focus-visible,
+:root[data-theme="dark"] select:focus-visible,
+:root[data-theme="dark"] .card:focus-visible{
+ outline-color:#FFFFFF;
+}
+:root[data-theme="dark"] ::selection{
+ background:#FFFFFF;color:#000000;
+}
