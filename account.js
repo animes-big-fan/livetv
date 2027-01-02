@@ -163,10 +163,19 @@ function downloadInvoice(p,member){
  }catch(error){console.error('Invoice PDF generation failed:',error);alert('PDF generation failed: '+(error?.message||'Unknown error'));}
 }
 async function trackPaymentById(id,target){
- if(!user){openAuth();say(target,'Login first to securely track your payment.');return;}
- const {data,error}=await sb.rpc('get_my_live_tv_payment',{p_request_id:null,p_tracking_id:id.trim().toUpperCase()});
- if(error||!data){say(target,'No payment found for this Tracking ID on your account.');return;}
- say(target,data.tracking_id+' · '+data.status.toUpperCase()+' · ৳'+data.amount_bdt+' · '+(data.plan_name||data.plan_code)+' · '+String(data.payment_method).toUpperCase()+(data.reviewed_at?' · Reviewed '+new Date(data.reviewed_at).toLocaleString():''));
+ const trackingId=String(id||'').trim().toUpperCase();
+ if(!trackingId){say(target,'Enter your Tracking ID first.');return;}
+ const button=$('trackSearch');if(button)button.disabled=true;
+ say(target,'Checking payment status…');
+ try{
+  const {data,error}=await sb.rpc('track_live_tv_payment',{p_tracking_id:trackingId});
+  if(error)throw error;
+  const payment=Array.isArray(data)?data[0]:data;
+  if(!payment){say(target,'No payment found. Check the Tracking ID and try again.');return;}
+  const reviewed=payment.reviewed_at?' · Reviewed '+new Date(payment.reviewed_at).toLocaleString():'';
+  say(target,payment.tracking_id+' · '+String(payment.status).toUpperCase()+' · ৳'+payment.amount_bdt+' · '+(payment.plan_name||payment.plan_code)+' · '+String(payment.payment_method||'').toUpperCase()+' · Submitted '+new Date(payment.created_at).toLocaleString()+reviewed);
+ }catch(error){console.error('Public payment tracking failed:',error);say(target,'Could not check payment right now. Please try again.');}
+ finally{if(button)button.disabled=false;}
 }
 async function loadMyPaymentHistory(){
  const box=$('myPaymentsList');box.replaceChildren();say('myPaymentsStatus','Loading your payments…');
@@ -355,7 +364,7 @@ $('generateDiscountCoupon').onclick=async()=>{const percent=Number($('discountPe
 $('payPlan').addEventListener('change',()=>{document.querySelectorAll('.plan-choice').forEach(x=>x.classList.toggle('selected',x.dataset.code===$('payPlan').value));updatePaymentPreview();});
 document.querySelectorAll('input[name="paymentMethod"]').forEach(r=>r.addEventListener('change',()=>{const eth=r.value==='ethereum'&&r.checked;$('cryptoPaymentDetails').classList.toggle('hidden',!eth);$('mobilePaymentDetails').classList.toggle('hidden',eth);$('senderNumber').classList.toggle('hidden',eth);$('cryptoSenderAccount').classList.toggle('hidden',!eth);$('trxId').placeholder=eth?'Ethereum transaction hash (0x...)':'Transaction ID';}));
 $('copyCryptoWallet').onclick=async()=>{await navigator.clipboard.writeText($('cryptoWallet').textContent);say('paymentStatus','Ethereum wallet address copied.');};$('copyCryptoAccount').onclick=async()=>{if(!user)return;await navigator.clipboard.writeText(user.id);say('paymentStatus','Account ID copied.');};
-$('trackPaymentBtn').onclick=()=>{if(!user){openAuth();say('authStatus','Login to track your payments.');return;}$('trackModal').style.display='flex';$('trackingSearchInput').value='';say('trackingSearchResult','');};
+$('trackPaymentBtn').onclick=()=>{$('trackModal').style.display='flex';$('trackingSearchInput').value='';say('trackingSearchResult','Enter your Tracking ID to check payment status.');};
 $('closeTrack').onclick=()=>$('trackModal').style.display='none';$('trackSearch').onclick=()=>trackPaymentById($('trackingSearchInput').value,'trackingSearchResult');$('discountCouponInput').addEventListener('input',()=>{clearTimeout(window.rbDiscountPreviewTimer);window.rbDiscountPreviewTimer=setTimeout(updatePaymentPreview,350);});
 
 $('addBlockedTerm').onclick=async()=>{const term=$('blockedTermInput').value.trim().toLowerCase();if(term.length<2||term.length>60){say('adminStatus','Blocked term must be 2–60 characters.');return;}const button=$('addBlockedTerm');button.disabled=true;try{const {error}=await sb.from('chat_blocked_terms').insert({term});if(error)throw error;$('blockedTermInput').value='';say('adminStatus','Chat filter term added.');await loadBlockedTerms();}catch(e){say('adminStatus','Add term failed: '+e.message);}finally{button.disabled=false;}};
