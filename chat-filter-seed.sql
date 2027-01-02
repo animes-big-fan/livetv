@@ -193,8 +193,8 @@ values
   ('shit'),
   ('চোদ'),
   ('বাল'),
-  ('শুয়োর')
-('fuck off'),
+  ('শুয়োর'),
+  ('fuck off'),
   ('fuckface'),
   ('fucking loser'),
   ('piece of crap'),
