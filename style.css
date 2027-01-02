@@ -418,3 +418,86 @@ body{
 .stop-record-btn:not(:disabled){border-color:#ef444466;color:#f87171}
 .recording-status{flex:1 1 210px;min-width:0;color:var(--muted);font-size:11px;line-height:1.45}
 @media(max-width:520px){.recording-toolbar{gap:7px;padding:10px}.record-btn{font-size:11px;padding:8px 10px}.recording-status{flex-basis:100%}}
+
+
+/* RB-ByTE earth-and-sage brand palette */
+:root,:root[data-theme="light"]{
+ color-scheme:dark;
+ --bg:#654D3E;
+ --surface:#8D9059;
+ --surface-2:#C5C598;
+ --line:#C5C598;
+ --text:#F5EECD;
+ --muted:#C5C598;
+ --accent:#8D9059;
+ --accent-2:#F5EECD;
+ --danger:#F5EECD;
+ --radius:18px
+}
+body{
+ background:linear-gradient(145deg,#654D3E 0%,#705844 48%,#654D3E 100%);
+ color:#F5EECD
+}
+.top,.account-card,.browse-menu,.modal,.mobile-dock{
+ background-color:#8D9059;
+ border-color:#C5C598;
+ color:#F5EECD
+}
+.top{background:rgba(101,77,62,.96);border-bottom-color:#C5C598}
+.brand,.brand span,.brand b,.account-card h2,.sectionhead h2,.channel-now,
+.empty-player h2,.chat-line-admin .chat-line-head b{color:#F5EECD}
+.brand b{color:#C5C598}
+.browse-toggle,.theme-toggle,.account-btn,.account-action,.record-btn,
+.search input,.account-input,.chat-log,.plan,.payment-method,
+.payment-instructions,.my-payments-panel,.profile-purchase-panel,
+.plan-choice,.admin-stat,.admin-payment-row,.mobile-dock button{
+ background:#C5C598;
+ border-color:#8D9059;
+ color:#654D3E
+}
+.search input::placeholder,.account-input::placeholder{color:#654D3E;opacity:.75}
+.search input:focus,.account-input:focus{border-color:#F5EECD;box-shadow:0 0 0 3px #F5EECD55}
+.nav{color:#F5EECD}
+.nav:hover,.nav.active,.mobile-dock button.dock-active{
+ background:#C5C598;color:#654D3E;box-shadow:inset 3px 0 #654D3E
+}
+.card,.recommendations .card,.empty{
+ background:#8D9059;border-color:#C5C598;color:#F5EECD
+}
+.card:hover,.card:focus-visible{background:#C5C598;border-color:#F5EECD}
+.card:hover .cardname,.card:focus-visible .cardname{color:#654D3E}
+.cardname,.cardmeta,.count,.status,.muted,.account-card p,.recording-status{color:#F5EECD}
+.logo,.recommendations .logo{background:#654D3E}
+.logo .fallback{color:#F5EECD}
+.playerbox{background:#654D3E;border-color:#C5C598}
+.video-wrap,.watch-main .video-wrap{background:radial-gradient(ellipse at center,#8D9059 0%,#654D3E 72%)}
+.playerbar{background:#8D9059;color:#F5EECD;border-color:#C5C598}
+.channel-sub{color:#F5EECD}
+.livepill{color:#F5EECD;border-color:#F5EECD;background:#654D3E}
+.account-action.primary,.account-action.primary:hover{
+ background:#654D3E;border-color:#F5EECD;color:#F5EECD;box-shadow:none
+}
+.favorite-toggle{background:#C5C598;border-color:#8D9059;color:#654D3E}
+.favorite-toggle[aria-pressed=true]{background:#654D3E;border-color:#F5EECD;color:#F5EECD}
+.recording-toolbar{background:#8D9059;border-color:#C5C598}
+.record-btn#recordStart:not(:disabled),.stop-record-btn:not(:disabled){
+ background:#654D3E;border-color:#F5EECD;color:#F5EECD
+}
+.footer{color:#F5EECD;border-color:#C5C598}
+.footer a,.faq-content a{color:#F5EECD}
+.announcement-ticker{background:#8D9059;color:#F5EECD;border-color:#C5C598}
+.announcement-item b{background:#654D3E;color:#F5EECD}
+.announcement-item code{border-color:#F5EECD;color:#F5EECD}
+.vip-badge{background:#654D3E;border-color:#F5EECD;color:#F5EECD}
+.modal-backdrop{background:#34271fe8}
+.admin-stat strong,.profile-details strong,.profile-details span{color:#F5EECD}
+.profile-details>div{background:#C5C598;border-color:#8D9059;color:#654D3E}
+.profile-details>div span,.profile-details>div strong{color:#654D3E}
+.payment-method:has(input:checked),.plan-choice.selected{
+ border-color:#F5EECD;box-shadow:0 0 0 2px #F5EECD55
+}
+button:focus-visible,input:focus-visible,select:focus-visible,.card:focus-visible{
+ outline-color:#F5EECD
+}
+::selection{background:#F5EECD;color:#654D3E}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
