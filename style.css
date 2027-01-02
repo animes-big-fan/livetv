@@ -400,3 +400,10 @@ body{
 @media(prefers-reduced-motion:reduce){
  .browse-toggle,.theme-toggle,.account-btn,.account-action,.card{transition:none}
 }
+
+
+/* Compact channel toolbar: remove oversized promotional hero */
+.channel-toolbar{display:flex;justify-content:flex-end;align-items:center;margin:0 0 14px}
+.channel-toolbar .reload{padding:8px 12px;border-radius:10px;font-size:11px;background:var(--surface);border-color:var(--line);color:var(--muted)}
+.channel-toolbar .reload:hover{color:var(--text);border-color:var(--accent)}
+@media(max-width:760px){.channel-toolbar{margin-bottom:10px}}
