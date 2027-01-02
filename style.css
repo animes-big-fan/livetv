@@ -762,3 +762,22 @@ body::before{
 /* Keep the content surfaces translucent enough to reveal each theme's backdrop */
 :root[data-theme="ocean"] .top,:root[data-theme="lavender"] .top,:root[data-theme="sunset"] .top,:root[data-theme="emerald"] .top{background:color-mix(in srgb,var(--surface) 94%,transparent)}
 :root[data-theme="ocean"] .account-card,:root[data-theme="lavender"] .account-card,:root[data-theme="sunset"] .account-card,:root[data-theme="emerald"] .account-card{background:color-mix(in srgb,var(--surface) 96%,transparent)}
+
+
+/* Sakura landscape: illustrated cherry tree silhouettes behind the page, with drifting petals. */
+:root[data-theme="sakura"] body::before{
+ background-color:#fff7fa;
+ background-image:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 900'%3E%3Cg fill='none' stroke='%237b5264' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='25' d='M885 930 C820 760 810 620 846 480 C865 405 835 300 760 205 M846 500 C770 420 710 390 650 310 M832 600 C750 570 685 520 625 440 M760 205 C760 140 720 95 675 55 M650 310 C610 250 560 220 520 210'/%3E%3Cpath stroke-width='17' d='M12 330 C110 300 160 245 190 155 M95 290 C150 315 205 340 250 395 M190 155 C235 115 270 80 285 25'/%3E%3C/g%3E%3Cg fill='%23e9a9c2' opacity='.92'%3E%3Ccircle cx='735' cy='160' r='75'/%3E%3Ccircle cx='650' cy='225' r='82'/%3E%3Ccircle cx='820' cy='290' r='92'/%3E%3Ccircle cx='710' cy='350' r='72'/%3E%3Ccircle cx='565' cy='185' r='55'/%3E%3Ccircle cx='165' cy='155' r='72'/%3E%3Ccircle cx='250' cy='90' r='65'/%3E%3Ccircle cx='75' cy='245' r='62'/%3E%3C/g%3E%3Cg fill='%23f7d5e1' opacity='.95'%3E%3Ccircle cx='700' cy='130' r='19'/%3E%3Ccircle cx='755' cy='205' r='17'/%3E%3Ccircle cx='625' cy='215' r='20'/%3E%3Ccircle cx='825' cy='270' r='19'/%3E%3Ccircle cx='695' cy='345' r='16'/%3E%3Ccircle cx='170' cy='130' r='18'/%3E%3Ccircle cx='230' cy='75' r='17'/%3E%3Ccircle cx='85' cy='230' r='17'/%3E%3C/g%3E%3C/svg%3E"),
+  radial-gradient(ellipse at 12% 10%,#f3bfd2 0,transparent 38%),
+  radial-gradient(ellipse at 88% 82%,#f0d3e0 0,transparent 42%),
+  linear-gradient(145deg,#fff8fb,#fceaf1 58%,#fffafd);
+ background-repeat:no-repeat;
+ background-size:min(74vw,900px) auto,auto,auto,auto;
+ background-position:right bottom,center,center,center;
+}
+:root[data-theme="sakura"] .sakura-petal{font-size:var(--petal-size);text-shadow:0 2px 5px #a94e7540}
+@media(max-width:700px){
+ :root[data-theme="sakura"] body::before{background-size:125vw auto,auto,auto,auto;background-position: right bottom,center,center,center}
+}
+@media(prefers-reduced-motion:reduce){:root[data-theme="sakura"] .sakura-petal-layer{display:none!important}}
